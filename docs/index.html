@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Rickhouse: an edge-of-breakup JFET guitar amp voiced for the Telecaster. Coming soon.">
+<style>body{margin:0} img{max-width:100%}</style>
+<title>Rickhouse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: light through the slats of a barrel warehouse on an overcast day. One hero (name + the amp's faceplate, playable), then a quiet reading column. */
+:root {
+  --bg: #e7e9e8;          /* overcast sky, a little Puget Sound grey */
+  --bg-2: #dcdfdf;
+  --fg: #251a13;          /* charred oak */
+  --muted: #5a4f47;
+  --rule: #c9c6c0;
+  --accent: #a85a1c;      /* aged bourbon */
+  --accent-ink: #7f3f0f;
+  --beam: rgba(255, 214, 150, .5);
+  --display: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --body: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  /* the amp itself keeps one look in both themes */
+  --tolex: #3a2417; --tolex-2: #2c1b11; --cloth-a: #c9ad84; --cloth-b: #b0916a;
+  --panel: #e3ddd0; --panel-ink: #1b1a17; --knob: #121212; --knob-cap: #2a2a2a; --lamp: #e0a33a;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14110f; --bg-2: #1b1714; --fg: #ece6df; --muted: #a89c91; --rule: #352c25;
+    --accent: #d98a3d; --accent-ink: #eba564; --beam: rgba(255, 200, 130, .09); color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #14110f; --bg-2: #1b1714; --fg: #ece6df; --muted: #a89c91; --rule: #352c25;
+  --accent: #d98a3d; --accent-ink: #eba564; --beam: rgba(255, 200, 130, .09); color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.6; }
+.wrap { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+/* ---------- hero ---------- */
+.hero { position: relative; overflow: hidden; margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: calc(env(safe-area-inset-top, 0px) + 3.5rem); padding-bottom: 3rem; background: linear-gradient(180deg, var(--bg-2), var(--bg)); }
+.beams { position: absolute; inset: -20% -10% 0 -10%; pointer-events: none;
+  background:
+    linear-gradient(105deg, transparent 18%, var(--beam) 22%, transparent 27%),
+    linear-gradient(112deg, transparent 38%, var(--beam) 41%, transparent 45%),
+    linear-gradient(100deg, transparent 58%, var(--beam) 63%, transparent 70%);
+  filter: blur(6px); animation: drift 18s ease-in-out infinite alternate; }
+@keyframes drift { from { transform: translateX(-2%); } to { transform: translateX(3%); } }
+@media (prefers-reduced-motion: reduce) { .beams { animation: none; } }
+.hero-top { position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem 2rem; }
+.eyebrow { font-family: var(--mono); font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--display); font-weight: 400; font-style: italic; font-size: clamp(4rem, 13vw, 9rem); line-height: .9; margin: .2rem 0 0; letter-spacing: -.01em; }
+.lede { max-width: 34rem; font-size: 1.15rem; margin: 1rem 0 0; color: var(--fg); text-wrap: balance; }
+.soon { display: inline-flex; align-items: center; gap: .55rem; font-family: var(--mono); font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; padding: .5rem .85rem; border: 1px solid var(--accent); color: var(--accent-ink); border-radius: 999px; white-space: nowrap; }
+.soon i { width: .55rem; height: .55rem; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 0 var(--accent); animation: pulse 2.4s infinite; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 60%, transparent); } 70% { box-shadow: 0 0 0 .5rem transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+@media (prefers-reduced-motion: reduce) { .soon i { animation: none; } }
+
+/* ---------- the amp ---------- */
+.amp { position: relative; margin-top: 2.5rem; border-radius: 14px; padding: 14px; background:
+  repeating-linear-gradient(45deg, rgba(255,255,255,.025) 0 2px, transparent 2px 5px), linear-gradient(180deg, var(--tolex), var(--tolex-2));
+  box-shadow: 0 30px 60px -30px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.06); }
+.cloth { position: relative; height: clamp(110px, 18vw, 190px); border-radius: 6px; overflow: hidden;
+  background:
+    repeating-linear-gradient(0deg, rgba(0,0,0,.10) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.10) 0 1px, transparent 1px 4px),
+    linear-gradient(135deg, var(--cloth-a), var(--cloth-b));
+  box-shadow: inset 0 2px 8px rgba(0,0,0,.35); }
+.plate { position: absolute; right: 6%; bottom: 14%; font-family: var(--display); font-style: italic; font-size: clamp(1.6rem, 4vw, 2.6rem); color: #f3ead2; background: var(--tolex-2); padding: .05em .5em .12em; border-radius: 4px; box-shadow: 0 2px 4px rgba(0,0,0,.4); }
+.panel { margin-top: 14px; border-radius: 6px; background: linear-gradient(180deg, #ebe6da, var(--panel)); color: var(--panel-ink); padding: 18px 18px 14px; box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 -1px 0 rgba(0,0,0,.15); }
+.controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(74px, 1fr)); gap: 14px 10px; align-items: start; }
+.ctl { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.ctl label, .ctl .lab { font-family: var(--body); font-weight: 600; font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; }
+.knob { width: 54px; height: 54px; border-radius: 50%; position: relative; cursor: grab; touch-action: none;
+  background: radial-gradient(circle at 35% 30%, #3a3a3a, var(--knob) 62%); box-shadow: 0 3px 5px rgba(0,0,0,.45), inset 0 1px 1px rgba(255,255,255,.15); outline: none; }
+.knob:focus-visible { box-shadow: 0 0 0 3px var(--accent), 0 3px 5px rgba(0,0,0,.45); }
+.knob .ptr { position: absolute; left: 50%; top: 5px; width: 3px; height: 19px; margin-left: -1.5px; border-radius: 2px; background: #f4efe2; transform-origin: 50% 22px; }
+.knob .ptr { transform: rotate(var(--rot, -135deg)); }
+.scale { font-family: var(--mono); font-size: .68rem; color: #5a564c; font-variant-numeric: tabular-nums; }
+.lamp { width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #ffe3a3, var(--lamp) 55%, #8a5a10); box-shadow: 0 0 14px 4px rgba(224,163,58,.55); margin-top: 16px; }
+.out { display: grid; grid-template-columns: repeat(4, auto); gap: 2px; border-radius: 5px; padding: 3px; background: #cfc8b8; }
+.out input { position: absolute; opacity: 0; pointer-events: none; }
+.out label { font-family: var(--mono); font-size: .66rem; letter-spacing: .04em; padding: 5px 7px; border-radius: 3px; cursor: pointer; color: #3d3a33; text-transform: none; font-weight: 500; }
+.out input:checked + label { background: var(--knob); color: #f4efe2; }
+.out input:focus-visible + label { box-shadow: 0 0 0 2px var(--accent); }
+.ctl.output { grid-column: span 2; }
+.readout { margin-top: 14px; padding-top: 12px; border-top: 1px solid #cfc8b8; display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); gap: 4px 18px; font-size: .92rem; color: #2b2924; min-height: 4.8em; }
+.readout b { font-family: var(--display); font-style: italic; font-weight: 400; font-size: 1.45rem; line-height: 1.1; }
+.readout .v { font-family: var(--mono); font-size: .75rem; color: #6a6559; }
+.note { position: relative; margin: .8rem 0 0; font-size: .82rem; color: var(--muted); }
+@media (max-width: 560px) { .readout { grid-template-columns: 1fr; } .ctl.output { grid-column: 1 / -1; } }
+
+/* ---------- reading sections ---------- */
+section { padding-block: 3.5rem 0; }
+h2 { font-family: var(--display); font-weight: 400; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.05; margin: 0 0 1rem; text-wrap: balance; }
+.prose { max-width: 40rem; }
+.prose p { margin: 0 0 1rem; }
+.ideas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 0; border-top: 1px solid var(--rule); margin-top: 1.5rem; }
+.idea { padding: 1.6rem 1.4rem 1.6rem 0; border-bottom: 1px solid var(--rule); min-width: 0; }
+.idea:nth-child(odd) { padding-right: 2rem; }
+.idea h3 { font-family: var(--display); font-weight: 400; font-style: italic; font-size: 1.7rem; margin: 0 0 .35rem; line-height: 1.1; }
+.idea p { margin: 0 0 .7rem; }
+.idea .src { font-family: var(--mono); font-size: .74rem; color: var(--muted); line-height: 1.5; }
+.idea .src a { color: var(--accent-ink); }
+.specs { display: grid; grid-template-columns: minmax(0, 12rem) minmax(0, 1fr); gap: .7rem 2rem; margin-top: 1rem; max-width: 46rem; }
+.specs dt { font-family: var(--mono); font-size: .76rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding-top: .2rem; }
+.specs dd { margin: 0; }
+@media (max-width: 560px) { .specs { grid-template-columns: 1fr; gap: .1rem; } .specs dd { margin-bottom: .8rem; } }
+footer { margin-top: 4rem; padding-block: 2rem 3rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: .9rem; display: flex; flex-wrap: wrap; gap: .5rem 2rem; justify-content: space-between; }
+a { color: var(--accent-ink); }
+</style>
+
+<header class="hero">
+  <div class="beams" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="hero-top">
+      <div>
+        <div class="eyebrow">Solid-state JFET amplifier · plug-in first, then hardware</div>
+        <h1>Rickhouse</h1>
+        <p class="lede">Named for the barn where bourbon waits out the seasons: an edge-of-breakup amp voiced for the Telecaster, warm as Nashville at low volume, with a sleek Seattle roar when you open it up.</p>
+      </div>
+      <span class="soon"><i aria-hidden="true"></i>Coming soon</span>
+    </div>
+
+    <div class="amp" role="group" aria-label="Rickhouse control panel, sample interface">
+      <div class="cloth" aria-hidden="true"><span class="plate">Rickhouse</span></div>
+      <div class="panel">
+        <div class="controls" id="controls"></div>
+        <div class="readout" aria-live="polite" id="readout"></div>
+      </div>
+    </div>
+    <p class="note">Sample interface. Drag, scroll or use the arrow keys on a knob to see what it's for. No sound yet.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section>
+    <h2>Why Rickhouse</h2>
+    <div class="prose">
+      <p>A rickhouse is the warehouse where Kentucky bourbon ages. The name comes from the rick, the wooden frame the barrels rest on, stacked several high in buildings three, five or even seven stories tall.</p>
+      <p>Every barrel holds the same spirit, but where it sits changes what comes out. Up high, the heat speeds the aging; down low it goes slowly. That's the amp's idea too: one circuit, and how hard you play it decides whether it comes out sweet and clean or dark and heavy.</p>
+      <p class="src" style="font-family: var(--mono); font-size: .74rem; color: var(--muted);">Sources: <a href="https://spiritsanddistilling.com/dictionary/id/acref-9780199311132-e-653/">The Oxford Companion to Spirits &amp; Cocktails</a>, <a href="https://kybourbon.com/home/glossary/">Kentucky Distillers' Association glossary</a>, <a href="https://whiskyadvocate.com/rackhouse-rickhouse">Whisky Advocate</a>.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Where it lives</h2>
+    <div class="prose">
+      <p>Its home is the edge of breakup: a Tele's bridge pickup that stays clean when you play lightly, grits up when you dig in, and never turns brittle. It's built for old-school country and alt-country, blues, and small-room soul, and for the bands that like it plain and well recorded.</p>
+      <p>Turn Volume past 7 and it gets genuinely heavy, the sophisticated end of grunge rather than the sludge. It's still one amp with one continuous voice: no channels, no modes.</p>
+      <p>It sits next to the classic British top-boost sound without copying its chime. Where a top boost sparkles in the upper mids, Rickhouse blooms lower and softens its own glare as you play harder.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Four ideas it borrows</h2>
+    <div class="ideas">
+      <article class="idea">
+        <h3>A wide edge</h3>
+        <p>Most amps go from clean to crunchy over a few decibels of picking. Rickhouse's stages are staggered so the breakup grows slowly across the whole range of a player's touch, and the amp reads your hands instead of a switch.</p>
+        <p class="src">Measured, not guessed: perceived distortion (Rnonlin, Tan et al., 2004) tracked against picking strength, the same metric its sibling amps are tested with.</p>
+      </article>
+      <article class="idea">
+        <h3>Shade</h3>
+        <p>A Tele's ice pick lives where hearing is most sensitive, roughly 2–5 kHz. The Shade knob dims that band only when you pick hard, through a JFET working as a voltage-controlled resistor, and lets it go as the note settles. Soft playing keeps all its sparkle.</p>
+        <p class="src">Psychoacoustic sharpness (Zwicker &amp; Fastl; <a href="https://acoustics.salford.ac.uk/?p=717">overview</a>), standardized as DIN 45692.</p>
+      </article>
+      <article class="idea">
+        <h3>Tuned to the pickup</h3>
+        <p>A pickup, the cable and the amp's input form a resonant circuit. Rickhouse's input load is designed around a Telecaster bridge pickup, so that resonance lands broad and sweet instead of spiky.</p>
+        <p class="src">Bridge pickups around 3.8–4.0 H and 6.6–7.7 kΩ (<a href="https://intl.fender.com/products/pure-vintage-52-telecaster-pickups">Fender</a>, <a href="https://www.fender.com/it/parti/pickup-preampli/shaw-hot-50s-telecaster-pickup-set/0992289000.html">Fender</a>); load and resonance (<a href="https://www.premierguitar.com/mod-garage-exploring-outlaw-pickup-parameters">Premier Guitar</a>).</p>
+      </article>
+      <article class="idea">
+        <h3>Springs from physics</h3>
+        <p>One knob of reverb, a long three-spring tank with the drip and chirp of a real one. It's simulated from the physics of a helical spring, whose high notes travel at a different speed from its low ones, instead of being faked with a generic reverb.</p>
+        <p class="src">Bilbao &amp; Parker, <a href="https://www2.ph.ed.ac.uk/~sbilbao/springpage.html">spring reverberation</a>; Välimäki, Parker &amp; Abel, “Parametric Spring Reverberation Effect” (JAES, 2010).</p>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <h2>How it's built</h2>
+    <dl class="specs">
+      <dt>Circuit</dt><dd>Ordinary parts: J201 JFET stages, LEDs and op-amps in the preamp, and a class AB power section. No valves and no class D.</dd>
+      <dt>The plug-in</dt><dd>A simulation of exactly that netlist, checked against SPICE, so the hardware will sound like the plug-in.</dd>
+      <dt>Clip</dt><dd>A character knob, as on its siblings: it holds the amount of distortion and moves it from soft JFET squash to LED clipping.</dd>
+      <dt>Sag</dt><dd>A supply that gives way when you dig in and recovers as you ease off. It never swells back.</dd>
+      <dt>Output</dt><dd>Line, Cab, Mic or SM57. Line feeds your own impulse responses; Mic is the classic close-miked sound.</dd>
+      <dt>Family</dt><dd>A sibling of Hanwell, the UH-20 and Rindu, and tested with the same suite.</dd>
+    </dl>
+  </section>
+
+  <footer>
+    <span>Rickhouse is in design. The plug-in comes first.</span>
+    <span>Open source, like its siblings.</span>
+  </footer>
+</main>
+
+<script>
+(() => {
+  const knobs = [
+    { id: "volume", name: "Volume", v: 4.5, d: "The first JFET stages' drive. Clean below about 3 with a Tele, edge of breakup through the middle, heavy past 7." },
+    { id: "treble", name: "Treble", v: 6, d: "A simple passive two-knob stack, kept plain on purpose." },
+    { id: "bass", name: "Bass", v: 4, d: "Bass ahead of the clipping, so turning it up also thickens the breakup." },
+    { id: "shade", name: "Shade", v: 5, d: "How much hard picks are shaded. It dims the 2–5 kHz glare only while you dig in. At 0 the Tele's bite is untouched." },
+    { id: "clip", name: "Clip", v: 0, d: "Character, not amount: it holds the distortion level and hands it from soft JFET squash to asymmetric LED clipping." },
+    { id: "sag", name: "Sag", v: 2, d: "How much the supply gives way when you dig in: a softer, longer note with the pick standing out." },
+    { id: "master", name: "Master", v: 6, d: "How hard the class AB power section works. Up high it adds its own compression and bloom." },
+    { id: "reverb", name: "Reverb", v: 3, d: "A modelled three-spring tank, from a hint of room to full surf drip." }
+  ];
+  const outputs = [
+    { id: "line", name: "Line", d: "The bare amp at the speaker terminals, for your own cabinet impulse responses. The speaker's load stays in the circuit." },
+    { id: "cab", name: "Cab", d: "The cabinet as heard standing in front of it, without a close mic's colour." },
+    { id: "mic", name: "Mic", d: "The classic close-miked sound. The default." },
+    { id: "sm57", name: "SM57", d: "The cabinet with a modelled SM57 an inch from the cone, labelled as exactly that." }
+  ];
+  const wrap = document.getElementById("controls");
+  const readout = document.getElementById("readout");
+  const show = (name, value, desc) => {
+    readout.innerHTML = "";
+    const left = document.createElement("div");
+    const b = document.createElement("b"); b.textContent = name;
+    const v = document.createElement("div"); v.className = "v"; v.textContent = value;
+    left.append(b, v);
+    const p = document.createElement("div"); p.textContent = desc;
+    readout.append(left, p);
+  };
+  knobs.forEach(k => {
+    const c = document.createElement("div"); c.className = "ctl";
+    const knob = document.createElement("div");
+    knob.className = "knob"; knob.tabIndex = 0; knob.id = "k-" + k.id;
+    knob.setAttribute("role", "slider"); knob.setAttribute("aria-label", k.name);
+    knob.setAttribute("aria-valuemin", "0"); knob.setAttribute("aria-valuemax", "10");
+    const ptr = document.createElement("span"); ptr.className = "ptr"; knob.append(ptr);
+    const lab = document.createElement("span"); lab.className = "lab"; lab.textContent = k.name;
+    const sc = document.createElement("span"); sc.className = "scale";
+    c.append(knob, lab, sc); wrap.append(c);
+    const set = (v, announce) => {
+      k.v = Math.round(Math.max(0, Math.min(10, v)) * 10) / 10;
+      knob.style.setProperty("--rot", (-135 + k.v * 27) + "deg");
+      knob.setAttribute("aria-valuenow", k.v.toFixed(1));
+      sc.textContent = k.v.toFixed(1);
+      if (announce) show(k.name, k.v.toFixed(1) + " / 10", k.d);
+    };
+    set(k.v, false);
+    let y0 = 0, v0 = 0, dragging = false;
+    knob.addEventListener("pointerdown", e => { dragging = true; y0 = e.clientY; v0 = k.v; knob.setPointerCapture(e.pointerId); knob.style.cursor = "grabbing"; set(k.v, true); });
+    knob.addEventListener("pointermove", e => { if (dragging) set(v0 + (y0 - e.clientY) / 18, true); });
+    const end = () => { dragging = false; knob.style.cursor = ""; };
+    knob.addEventListener("pointerup", end); knob.addEventListener("pointercancel", end);
+    knob.addEventListener("wheel", e => { e.preventDefault(); set(k.v - Math.sign(e.deltaY) * 0.2, true); }, { passive: false });
+    knob.addEventListener("keydown", e => {
+      const step = e.shiftKey ? 1 : 0.2;
+      if (e.key === "ArrowUp" || e.key === "ArrowRight") { e.preventDefault(); set(k.v + step, true); }
+      if (e.key === "ArrowDown" || e.key === "ArrowLeft") { e.preventDefault(); set(k.v - step, true); }
+      if (e.key === "Home") { e.preventDefault(); set(0, true); }
+      if (e.key === "End") { e.preventDefault(); set(10, true); }
+    });
+    knob.addEventListener("focus", () => show(k.name, k.v.toFixed(1) + " / 10", k.d));
+  });
+  // output selector
+  const oc = document.createElement("div"); oc.className = "ctl output";
+  const og = document.createElement("div"); og.className = "out"; og.setAttribute("role", "radiogroup"); og.setAttribute("aria-label", "Output");
+  outputs.forEach((o, i) => {
+    const inp = document.createElement("input"); inp.type = "radio"; inp.name = "output"; inp.id = "out-" + o.id; inp.checked = o.id === "mic";
+    const l = document.createElement("label"); l.htmlFor = inp.id; l.textContent = o.name;
+    inp.addEventListener("change", () => show("Output: " + o.name, "position " + (i + 1) + " of 4", o.d));
+    og.append(inp, l);
+  });
+  const ol = document.createElement("span"); ol.className = "lab"; ol.textContent = "Output";
+  oc.append(og, ol); wrap.append(oc);
+  // pilot lamp
+  const lc = document.createElement("div"); lc.className = "ctl";
+  const lamp = document.createElement("div"); lamp.className = "lamp"; lamp.setAttribute("aria-hidden", "true");
+  const ll = document.createElement("span"); ll.className = "lab"; ll.textContent = "On";
+  lc.append(lamp, ll); wrap.append(lc);
+  show("Volume", knobs[0].v.toFixed(1) + " / 10", knobs[0].d);
+})();
+</script>
+
+</html>
