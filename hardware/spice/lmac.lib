@@ -1,0 +1,43 @@
+* (2026-12-16) small-signal LM3886 for the loop check: the OPAMP macromodel's dominant pole (gbw, a0) followed by the excess
+* phase of TI SNAS091C Figure 49 (Open Loop Frequency Response, VS +-30 V, 25 C), fitted in the sibling amp Hanwell's loop study: two poles
+* at pa and a third at pc (the fit's 7.6 ns delay as one pole at 21 MHz). TI's own PSpice model (SNAM041B, 2012, v1.1) has a single
+* 10 MHz pole there instead, which does not reproduce Figure 49 (180 degrees at 2.8 MHz); the figure governs. ro: output resistance.
+.subckt LMAC inp inn out params: gbw=8e6 a0=5.6e5 pa=3.3e6 pc=21e6 ro=0.1
+.param c1=1n
+.param gm={2*3.14159265*gbw*c1}
+G1 0 x inp inn {gm}
+C1 x 0 {c1}
+R1 x 0 {a0/gm}
+G2 0 y x 0 1
+R2 y 0 1
+C2 y 0 {1/(2*3.14159265*pa)}
+G3 0 z y 0 1
+R3 z 0 1
+C3 z 0 {1/(2*3.14159265*pa)}
+G4 0 w z 0 1
+R4 w 0 1
+C4 w 0 {1/(2*3.14159265*pc)}
+E5 o1 0 w 0 1
+Ro o1 out {ro}
+.ends
+* LMACJ: LMAC with the loop-gain injection inside it, between the gain stages and the output buffer (an ideal VCVS: infinite input
+* impedance, so the voltage injection is exact): every feedback path the amp has (local voltage, current sense, global) passes here.
+.subckt LMACJ inp inn out params: gbw=8e6 a0=5.6e5 pa=3.3e6 pc=21e6 ro=0.1
+.param c1=1n
+.param gm={2*3.14159265*gbw*c1}
+G1 0 x inp inn {gm}
+C1 x 0 {c1}
+R1 x 0 {a0/gm}
+G2 0 y x 0 1
+R2 y 0 1
+C2 y 0 {1/(2*3.14159265*pa)}
+G3 0 z y 0 1
+R3 z 0 1
+C3 z 0 {1/(2*3.14159265*pa)}
+G4 0 w z 0 1
+R4 w 0 1
+C4 w 0 {1/(2*3.14159265*pc)}
+VINJ wx w DC 0 AC 1
+E5 o1 0 wx 0 1
+Ro o1 out {ro}
+.ends

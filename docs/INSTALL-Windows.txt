@@ -1,0 +1,11 @@
+Rickhouse for Windows (64-bit)
+
+1. Double-click Rickhouse-Setup.exe.
+2. If Windows says "Windows protected your PC", click "More info", then "Run anyway".
+3. Click through the installer.
+4. Open your recording app. It scans for new plug-ins when it starts (or in its plug-in settings).
+
+The installer puts:
+  C:\Program Files\Common Files\VST3\Rickhouse.vst3   (Ableton Live, Cubase, REAPER, Reason, ...)
+  C:\Program Files\Common Files\CLAP\Rickhouse.clap   (Bitwig, REAPER)
+  Rickhouse.exe in the Start menu                     (plays without any recording app)

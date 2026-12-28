@@ -1,0 +1,132 @@
+* Rickhouse device models for ngspice (SPDX-License-Identifier: AGPL-3.0-or-later)
+*
+* Semiconductors: vendor SPICE cards as published (sources in hardware/README.md).
+* Op-amps and the LM3886 are macromodels built from their data sheets (gain-bandwidth, slew rate, open-loop gain,
+* output swing, voltage noise, supply current): ngspice has no transistor-level models of them that run a 40 s
+* transient in reasonable time. Each macro draws its output current from the supply pin on that half-cycle, so a
+* sagging rail is loaded by the audio exactly as the real part loads it.
+
+* ---------------------------------------------------------------- JFETs
+* J201, Fairchild/onsemi vendor model (IDSS = Beta*Vto^2 = 0.46 mA, inside the data sheet's 0.2-1.0 mA)
+.model J201 NJF(Beta=1.304m Betatce=-.5 Rd=1 Rs=1 Lambda=2.8m Vto=-.5961 Vtotc=-2.5m Is=114.5f Isr=1.091p N=1 Nr=2
++ Xti=3 Alpha=20u Vk=105 Cgd=4.06p M=.3876 Pb=.5 Fc=.5 Cgs=3.002p Kf=60.54E-18 Af=.5)
+
+* The J201 the netlist uses since 2026-12-24: the family's measured card, J201MX. A Parker-Skellern JFET (ngspice NJF level 2) with the vendor card's Beta, Vto and Lambda and the square law
+* (P = Q = 2), so that far above threshold the current is the vendor card's exactly; real conduction below threshold (Vst = 2 kT/q at 300 K, 60 mV a decade), where the vendor card stops dead; and
+* the knee of the real part: Z = 8, fitted to the J201's own output characteristics (Vishay Siliconix J/SST201 data sheet, typical curves). At Vds = Vgs - Vto the part passes 92 % of its saturated
+* current, level 1 100 %. The gate junctions, the capacitances and the 1 ohm Rd and Rs are the vendor card's. Origin: the family's smooth-cutoff card (AGPL-3.0-or-later).
+* Level 2 has no temperature scaling: netlist.cards() scales Beta, Vto and Vst for every temperature, and writes this subcircuit once per position where a part or its temperature differs.
+.model J201XGS D(Is=114.5f N=1 Isr=1.091p Nr=2 Cjo=3.002p M=0.3876 Vj=0.5 Fc=0.5)
+.model J201XGD D(Is=114.5f N=1 Isr=1.091p Nr=2 Cjo=4.06p M=0.3876 Vj=0.5 Fc=0.5)
+.subckt J201MX d g s
+Rd d di 1
+Rs s si 1
+J1 di g si J201MXC
+Dgs g si J201XGS
+Dgd g di J201XGD
+.model J201MXC NJF(level=2 Beta=1.304m Vto=-0.5961 Lambda=2.8m Vst=0.051704 Mvst=0 P=2 Q=2 Z=8 Xi=1000 Vbi=0.5
++ Is=1e-30 N=1 Cgs=0 Cgd=0 Kf=60.54E-18 Af=0.5)
+.ends J201MX
+
+* ---------------------------------------------------------------- diodes
+* Vishay TLHR5400, red GaAsP on GaP (doc. 83012 rev. 2.7, Fig. 5): IS 8.14e-22, N 1.4, RS 17.7 ohm fit the curve from 0.12 to 8 mA, where Clip works (2026-12-25; N 2, IS 2.5e-16,
+* RS 12 before, fitted from 1 to 50 mA, stood too low under 1 mA); Cj 50 pF at 0 V (doc 83012 rev. 2.7, VR = 0 V, f = 1 MHz, typ); VR 15 V typ at 10 uA.
+* TT 90 ns (2026-12-12): the data sheet gives none; HP's high-efficiency red, the same GaAsP-on-GaP chip, lists speed of response
+* tau_s 90 ns typ (HLMP-0301, HP 5968-4160E, 1999; HLMP-C215, Avago AV02-1561EN, 2014). It was 4.32 us, kept from a generic red LED.
+* Replaces LEDRED (IS 93.1p, N 3.63, RS 42m), whose knee was far too soft (a 3-LED string read 0.53 V low at 10 uA).
+.model TLHR5400 D(IS=8.14e-22 N=1.4 RS=17.7 BV=15 IBV=10u CJO=50p VJ=.75 M=.333 TT=90n)
+* 1N4148, NXP (Philips) published model
+* BZX84C10 zener, 10 V (onsemi BZX84C2V4LT1/D Rev. 24, November 2026): 9.4 to 10.6 V at 5 mA, 20 ohm at most, 0.2 uA at most at 7 V, 130 pF at most, 4.5 to 8.0 mV/K;
+* the card is the typical part, its slope resistance taken as half the maximum (an assumption), no temperature term (at 70 C it is 0.4 V higher at most)
+.model BZX84C10 D(IS=1e-14 N=1 RS=10 BV=9.95 IBV=5m CJO=130p M=0.33 VJ=0.7)
+.model D1N4148 D(IS=4.352n N=1.906 BV=110 IBV=0.0001 RS=0.6458 CJO=0.7048p VJ=0.869 M=0.03 FC=0.5 TT=3.48n)
+* (2026-12-14) the input clamps, fitted to their data sheets' VF maxima (UH-20's fits): BAV199 (Nexperia, low-leakage pair) 0.9 V at
+* 1 mA, 1.0 at 10 mA, 1.1 at 50 mA, Cd 2 pF, trr 3 us; BAV99 (onsemi BAV99LT1) 715 mV at 1 mA, 855 at 10 mA, 1.0 V at 50 mA, 1.25 at
+* 150 mA, Cd 1.5 pF (ESDI, the op-amps' own
+* input steering diodes, is in opamp_macro.lib)
+.model BAV199 D(IS=9.6e-13 N=1.68 RS=0.6 CJO=2p M=0.33 VJ=0.7 TT=2u BV=85 IBV=1u)
+.model BAV99 D(IS=7.9e-9 N=2.36 RS=1.5 CJO=1.5p M=0.33 VJ=0.7 TT=6n BV=100 IBV=1u)
+* 1N4007 (widely circulated card); the bridge uses it at area 4 to stand for a 4 A bridge (e.g. GBU4D)
+.model D1N4007 D(IS=7.02767n RS=0.0341512 N=1.80803 EG=1.05743 XTI=5 BV=1000 IBV=5e-08 CJO=1e-11 VJ=0.7 M=0.5 FC=0.5 TT=1e-07)
+
+* ---------------------------------------------------------------- op-amp macromodels: the family's file (OPAMP, OPAMPX, DCLAMP, ESDI)
+.include opamp_macro.lib
+
+* OPA2134 half (TI SBOS058B): 8 MHz, 20 V/us, 120 dB, 8 nV/rtHz -> 3.86k, swing (V+)-1.2 / (V-)+0.5 into 10k, 4 mA per amp
+.subckt OPA2134 inp inn out vcc vee
+X1 inp inn out vcc vee OPAMPX gbw=8e6 sr=20e6 a0=1e6 p2=30e6 dhi=1.2 dlo=0.5 ro=40 renn=3.86k iq=4m vcml=2.5 vcmh=3.5 rhx=5.6 rlx=77.8 gt1=0 gt2=1.2 gt3=2.15 gt4=3.1 gt5=4.05 gt6=5 gf1=0 gf2=0 gf3=0.156 gf4=0.5 gf5=0.844 gf6=1 qt1=0 qt2=1.2 qt3=2 qt4=3 qt5=4 qt6=5 qt7=36 qf1=0 qf2=0 qf3=0.148 qf4=0.554 qf5=0.9 qf6=1 qf7=1
+* (2026-12-17) powered gate g: 0 to 1.2 V, smoothstep to 1 at 5 V (SBOS058B's +-2.5 V minimum). Quiescent table q: UH-20's
+* (iq_vs_supply.txt, sha a2734f8c..., gate_tables.txt): SBOS058B has no quiescent-current-against-supply figure, so q is a labeled
+* assumption (0 to 1.2 V, rising to 1 at 5 V, flat to 36 V); the figure is still to be read.
+* (2026-12-15) VCM (V-)+2.5 to (V+)-3.5 (SBOS058B, guaranteed); swing: 10k (V+)-1.2 / (V-)+0.5, 2k (V+)-1.5 / (V-)+1.2: with ro 40,
+* rhx 5.6 and rlx 77.8 meet both points (the 10k point 0.06 V on the safe side)
+.ends
+* OPA2140 half (TI SBOS498F, March 2023): the OPA4140's die, two to a package; the same card. No phase reversal (section 7.3.6)
+.subckt OPA2140 inp inn out vcc vee
+X1 inp inn out vcc vee OPAMPX gbw=11e6 sr=20e6 a0=2.0e6 p2=40e6 dhi=0.2 dlo=0.2 ro=40 renn=1.57k iq=1.8m vcml=-0.1 vcmh=3.5 gt1=0 gt2=1.2 gt3=2.025 gt4=2.85 gt5=3.675 gt6=4.5 gf1=0 gf2=0 gf3=0.156 gf4=0.5 gf5=0.844 gf6=1 qt1=0 qt2=1.2 qt3=2.025 qt4=2.85 qt5=3.675 qt6=4.5 qt7=36 qf1=0 qf2=0 qf3=0.156 qf4=0.5 qf5=0.844 qf6=1 qf7=1
+.ends
+* OPA4140 quarter (TI SBOS498): 11 MHz, 20 V/us, 5.1 nV/rtHz -> 1.57k, rail-to-rail output (0.2 V into 10k), 1.8 mA per amp
+.subckt OPA4140 inp inn out vcc vee
+X1 inp inn out vcc vee OPAMPX gbw=11e6 sr=20e6 a0=2.0e6 p2=40e6 dhi=0.2 dlo=0.2 ro=40 renn=1.57k iq=1.8m vcml=-0.1 vcmh=3.5 gt1=0 gt2=1.2 gt3=2.025 gt4=2.85 gt5=3.675 gt6=4.5 gf1=0 gf2=0 gf3=0.156 gf4=0.5 gf5=0.844 gf6=1 qt1=0 qt2=1.2 qt3=2.025 qt4=2.85 qt5=3.675 qt6=4.5 qt7=36 qf1=0 qf2=0 qf3=0.156 qf4=0.5 qf5=0.844 qf6=1 qf7=1
+* (2026-12-24, Sag) swing 0.2 V short of either rail into 10k, 0.35 into 2k; offset 0.12 mV at most at 25 C, 0.22 over temperature; gate and quiescent table as the OPA1642's (assumed)
+.ends
+* LM4040-10 (TI's sheet), 10 V shunt reference: 10.000 V at 1 mA and 0.7 ohm there (typical), 180 uV rms from 10 Hz to 10 kHz (typical, taken flat: 1.8 uV/rtHz, here the noise of a 1k resistor times 442). Below 10 V it takes no current.
+* (Dz's junction makes the knee and the 0.7 ohm; held at 27 C, since its own temperature law isn't the part's. This form, unlike the mute block's MBREF, never left the solver without an operating point in 72 decks.)
+.subckt LM4040_10 k a params: vr=10
+RNZ nz 0 1k
+ENZ k ki nz 0 442
+Dz ki z DLM4040 temp=27
+Vz z a {vr-0.00482}
+.model DLM4040 D(IS=1e-6 N=0.027)
+.ends
+* OPA1642 half (TI SBOS484D): 11 MHz, 20 V/us, 5.1 nV/rtHz -> 1.57k, rail-to-rail output (0.2 V into 10k), 1.8 mA per amp
+.subckt OPA1642 inp inn out vcc vee
+X1 inp inn out vcc vee OPAMPX gbw=11e6 sr=20e6 a0=2.0e6 p2=40e6 dhi=0.2 dlo=0.2 ro=40 renn=1.57k iq=1.8m vcml=-0.1 vcmh=3.5 gt1=0 gt2=1.2 gt3=2.025 gt4=2.85 gt5=3.675 gt6=4.5 gf1=0 gf2=0 gf3=0.156 gf4=0.5 gf5=0.844 gf6=1 qt1=0 qt2=1.2 qt3=2.025 qt4=2.85 qt5=3.675 qt6=4.5 qt7=36 qf1=0 qf2=0 qf3=0.156 qf4=0.5 qf5=0.844 qf6=1 qf7=1
+* (2026-12-17) powered gate g and quiescent table q: 0 to 1.2 V, smoothstep to 1 at 4.5 V (SBOS484D's minimum), q flat to 36 V; a
+* labeled assumption: the sheet's Figure 24 (quiescent current against supply) is not on disk as a page (still to be read).
+* (2026-12-15) VCM (V-)-0.1 to (V+)-3.5 (SBOS484D)
+* (2026-12-17; the family's convention: a0 is the sheet's typical open-loop gain at RL 2 kOhm, the sheet's minimum a
+* named corner for servo, offset and DC-accuracy rows only) a0 2.0e6 = 126 dB: SBOS484D, RL 2 kOhm, (V-)+0.35 <= VO <= (V+)-0.35,
+* typ 126 dB, min 114 dB (a0 5.01e5, the corner); 134 dB typ at 10 kOhm. It was 1e6 (120 dB), a stand-in
+.ends
+
+* OPA1655 (TI SBOS901C): unity-gain bandwidth 20 MHz, 24 V/us, AOL 150 dB, 4.3 nV/rtHz at 1 kHz -> 1.12k (flat here; the 1/f rise,
+* 11.8 nV at 100 Hz, is added by the noise script), output to 0.25 V of either rail, 26 ohm open-loop output impedance, 3.9 mA. The
+* second pole (60 MHz) is ours: TI gives no open-loop phase, only a 100 pF capacitive-load rating at unity gain.
+.subckt OPA1655 inp inn out vcc vee
+X1 inp inn out vcc vee OPAMPX gbw=20e6 sr=24e6 a0=5.012e7 p2=60e6 dhi=0.25 dlo=0.25 ro=26 renn=1.12k iq=3.9m vcml=0 vcmh=2.25 rhx=0 rlx=0 isrc=100m isnk=100m gt1=0 gt2=1.2 gt3=2.025 gt4=2.85 gt5=3.675 gt6=4.5 gf1=0 gf2=0 gf3=0.156 gf4=0.5 gf5=0.844 gf6=1 qt1=0 qt2=2.6 qt3=2.9 qt4=3.3 qt5=4 qt6=6 qt7=36 qf1=0 qf2=0.39 qf3=0.805 qf4=0.857 qf5=0.935 qf6=0.995 qf7=1
+* (2026-12-17) powered gate g: 0 to 1.2 V, smoothstep to 1 at 4.5 V (SBOS901C's minimum; assumed). Quiescent table q: SBOS901C
+* Figure 6-31 (supply current vs supply voltage, read by UH-20: iq_vs_supply.txt, sha a2734f8c...), normalized at +-15 V (3.85 mA
+* there -> the table's 3.9 typ): 2.6 V 0.39 (the axis' bottom), 2.9 0.805, 3.3 0.857, 4 0.935, 6 0.995, 36 V 1; below 2.6 V the
+* sheet gives only < 1.5 mA, so the line to 0 at 0 V is a labeled assumption.
+* (2026-12-17; the family's convention: a0 at RL 2 kOhm typical, the minimum a corner for servo / offset / DC rows)
+* a0 5.012e7 = 154 dB: SBOS901C, RL 2 kOhm, (V-)+0.5 <= VO <= (V+)-0.5, typ 154 dB, min 134 dB (a0 5.012e6, the corner); 150 dB
+* typ at 600 ohm. It was 3e7 (149.5 dB)
+* (2026-12-15) VCM (V-) to (V+)-2.25 (SBOS901C); swing (V-)+0.25 / (V+)-0.25 at 2k, its one point: dhi = dlo = 0.25 plus ro's
+* drop, so 0.25 V unloaded and 0.41 V at 2k (no better than the sheet at any load); ISC +-100 mA
+.ends
+
+* LM3886 (TI SNAS091C): GBWP 8 MHz, slew 19 V/us, AVOL 115 dB, dropout 1.6 V (+) / 2.5 V (-) at 100 mA rising with current
+* (modeled as a 0.25 ohm output resistance behind the dropout), input noise 2.0 uV IHF-A at 600 ohm -> about 17 nV/rtHz -> 17.5k,
+* quiescent 50 mA. The second pole at 1.0 MHz is ours, not TI's: TI publishes no open-loop phase, only that the part is stable
+* at a closed-loop gain of 10 or more; a 1 MHz equivalent pole gives 45 degrees of margin at noise gain 8, which is that rule.
+.subckt LM3886 inp inn out vcc vee
+X1 inp inn out vcc vee OPAMP gbw=8e6 sr=19e6 a0=5.6e5 p2=1.0e6 dhi=1.6 dlo=2.5 ro=0.25 renn=17.5k iq=50m gt1=0 gt2=16.2 gt3=16.4 gt4=16.6 gt5=16.8 gt6=17 gf1=0 gf2=0 gf3=0.156 gf4=0.5 gf5=0.844 gf6=1 qt1=0 qt2=8 qt3=16.2 qt4=17 qt5=20 qt6=56 qt7=80 qf1=0 qf2=0 qf3=0.2044 qf4=0.7911 qf5=0.8 qf6=1 qf7=1.1556
+* (2026-12-17) iq 50 mA: SNAS091C, total quiescent power supply current 50 mA typ (85 mA max) at VCM = 0, VO = 0, IO = 0; it was
+* 25m, half the sheet's figure (the comment above said 50 mA; the card did not). Quiescent table q: SNAS091C Figure 6 (supply current
+* vs supply voltage, 25 C; verify/iq_vs_supply.txt; the step re-read at 600 dpi), in total span: 0 to 8 V (+-4), 9.2 mA at
+* 16.2 V (+-8.1), the undervoltage release step to 35.6 mA at 17 V (+-8.5), 36 at 20, 45 at 56 (+-28), 52 at 80 (+-40); one scale
+* factor (50 / 45) anchors it to the table's 50 mA typical at +-28 V (85 mA on the IQMAX corner): q 0, 0, 0.204, 0.791, 0.8, 1, 1.156
+* (within 1.2 % of the figure's points between). One scale for the whole curve is a labeled assumption (the sheet gives no maximum
+* curve). Powered gate g: the output stage on from the undervoltage release (16.2 to 17 V span, Figure 6's step).
+.ends
+* (2026-12-17) named corner: the sheet's maximum quiescent current (85 mA, SNAS091C). Selected by design.PA_CARD (RH_PA_CARD).
+.subckt LM3886_IQMAX inp inn out vcc vee
+X1 inp inn out vcc vee OPAMP gbw=8e6 sr=19e6 a0=5.6e5 p2=1.0e6 dhi=1.6 dlo=2.5 ro=0.25 renn=17.5k iq=85m gt1=0 gt2=16.2 gt3=16.4 gt4=16.6 gt5=16.8 gt6=17 gf1=0 gf2=0 gf3=0.156 gf4=0.5 gf5=0.844 gf6=1 qt1=0 qt2=8 qt3=16.2 qt4=17 qt5=20 qt6=56 qt7=80 qf1=0 qf2=0 qf3=0.2044 qf4=0.7911 qf5=0.8 qf6=1 qf7=1.1556
+.ends
+* 2N3906 general-purpose PNP (the widely used Fairchild / LTspice standard-library model); the LM3886 mute hold (design.PA_MUTE)
+.model 2N3906 PNP(Is=1.41f Xti=3 Eg=1.11 Vaf=18.7 Bf=180.7 Ne=1.5 Ise=0 Ikf=80m Xtb=1.5 Br=4.977 Nc=2 Isc=0 Ikr=0 Rc=2.5 Cjc=9.728p Mjc=.5776 Vjc=.75 Fc=.5 Cje=8.063p Mje=.3677 Vje=.75 Tr=33.42n Tf=179.3p Itf=.4 Vtf=4 Xtf=6 Rb=10)
+* 2N3904 general-purpose NPN (the widely used Fairchild / LTspice standard-library model); the speaker DC protection (design.DC_PROTECT)
+.model 2N3904 NPN(Is=6.734f Xti=3 Eg=1.11 Vaf=74.03 Bf=416.4 Ne=1.259 Ise=6.734f Ikf=66.78m Xtb=1.5 Br=.7371 Nc=2 Isc=0 Ikr=0 Rc=1 Cjc=3.638p Mjc=.3085 Vjc=.75 Fc=.5 Cje=4.493p Mje=.2593 Vje=.75 Tr=239.5n Tf=301.2p Itf=.4 Vtf=4 Xtf=2 Rb=10)
+* 2N5551 NPN, 160 V (Fairchild 2N5551/MMBT5551 data sheet's Spice model, verbatim); the speaker DC protection's detectors and driver
+.model 2N5551 NPN(Is=2.511f Xti=3 Eg=1.11 Vaf=100 Bf=242.6 Ne=1.249 Ise=2.511f Ikf=.3458 Xtb=1.5 Br=3.197 Nc=2 Isc=0 Ikr=0 Rc=1 Cjc=4.883p Mjc=.3047 Vjc=.75 Fc=.5 Cje=18.79p Mje=.3416 Vje=.75 Tr=1.202n Tf=560p Itf=50m Vtf=5 Xtf=8 Rb=10)

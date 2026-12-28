@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+work/
+ngrun_op.log
+build/
+build-plugin/

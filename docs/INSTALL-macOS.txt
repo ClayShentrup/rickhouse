@@ -1,0 +1,14 @@
+Rickhouse for macOS (Apple Silicon and Intel)
+
+1. Double-click Rickhouse.pkg.
+2. macOS will say it can't check the developer. Click Done (or OK).
+3. Open System Settings > Privacy & Security, scroll down, and click "Open Anyway" next to Rickhouse.pkg.
+   Enter your password when asked, then click through the installer.
+4. Open your recording app. It scans for new plug-ins when it starts (or in its plug-in settings).
+
+The installer puts Rickhouse in the standard places, for every app that loads plug-ins:
+  /Library/Audio/Plug-Ins/VST3/Rickhouse.vst3          (Ableton Live, Cubase, REAPER, Reason, ...)
+  /Library/Audio/Plug-Ins/Components/Rickhouse.component (Logic, GarageBand)
+  /Library/Audio/Plug-Ins/CLAP/Rickhouse.clap           (Bitwig, REAPER)
+  /Applications/Rickhouse.app                            (plays without any recording app:
+                                                         pick your interface in its Options)

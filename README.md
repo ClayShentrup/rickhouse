@@ -12,12 +12,13 @@ A rickhouse is the warehouse where Kentucky bourbon ages. The name comes from th
 
 - Solid state: JFET gain stages, LEDs and op-amps in the preamp, a class AB power section. Ordinary parts, no valves, no class D.
 - A plug-in first: a simulation of exactly that netlist, checked against SPICE. The hardware comes later.
-- One amp, one continuous voice. Planned controls: Volume, Treble, Bass, Shade, Clip, Sag, Master, Reverb, and a Speaker out switch (Line, Cab, Mic, SM57).
+- One amp, one continuous voice. Planned controls: Gain, Treble, Bass, Shade, Clip, Sag, Master, Reverb, and a Speaker out switch (Line, Cab, Mic, SM57).
 - Ideas it borrows from research:
   - a wide edge of breakup across the whole picking range;
   - **Shade**, which dims the 2–5 kHz glare only when you pick hard;
   - an input tuned to a Telecaster bridge pickup;
-  - spring reverb simulated from the physics of a helical spring.
+  - a spring reverb with the drip and chirp of a long tank: a model of three springs, built from delays and all-pass filters and set from
+    published figures for spring tanks.
 
 A sibling of [Hanwell](https://clayshentrup.github.io/hanwell/), the [UH-20](https://clayshentrup.github.io/unterholz-uh20/) and [Rindu](https://clayshentrup.github.io/rindu/).
 

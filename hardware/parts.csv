@@ -1,0 +1,292 @@
+# Every element of the netlist: a part the builder fits, or the reason it is not one. names (* allowed) ; part or why ; value or type in the netlist ("var" where a control or a trimmer sets it) ; what it is
+VEMF;why;;the pickup's EMF: the player's guitar
+LPU RPU RPE CPU;why;;the pickup
+RGV RGT CGT;why;;the guitar's volume and tone
+CCBL;why;;the guitar cable
+RJK;part;1.82M;input load
+CJK;part;33p;input capacitance, C0G (provisional)
+CBPI;part;15p;the rest of it, behind RPI, C0G
+CB3F CVCF CSHF CMXF CMKF CPHF CFW1;part;22p;across the feedback resistors: the op-amps' own loops, C0G
+CG2F;part;10p;Q2's gate follower's input, for its loop, C0G
+RJS;part;100;input series resistor, pulse-proof
+CC1;part;100n;input coupling, polypropylene film
+RB1;part;2.2M;to the gate reference
+RPI;part;390;input follower's stopper
+DPI1 DPI2;why;;the OPA1655's own input clamps to its rails
+DG1 DG2;part;BAV199;guarded clamp
+RGD;part;1k;guard feed
+DGR1 DGR2;part;BAV99;guard to the op-amp rails
+DGZ1;part;1N4148;the guard's stop
+DGZ2;part;BZX84C10;the guard's stop
+XBI;part;OPA1655;input follower
+RIN;part;100;to Q1's gate
+JQ1;part;J201;first stage
+RD1;part;68k;Q1's drain
+RS1A;part;12k;Q1's source
+RS1B;part;2.2k;Q1's source, bypassed part
+CS1B;part;47u;Q1's source bypass
+RREF1;part;200k;gate reference
+RREF2;part;22k;gate reference
+CREF;part;10u;gate reference
+CB1;part;1u;into the tone stack's follower
+RB1I;part;1M;the follower's bias
+XB1;part;OPA1655;tone stack's follower
+RSRC;part;15k;tone stack
+CTR;part;330p;tone stack, C0G
+RSLP;part;39k;tone stack
+CBS;part;680n;tone stack, film
+CMD;part;68n;tone stack, film
+RMID;part;2.7k;tone stack
+RTRBA RTRBB;part;var;Treble, 100k, made-to-order taper, total +-10 %
+RBAS;part;var;Bass, 25k, made-to-order taper
+XB2;part;OPA2134;follower ahead of Gain
+CGTOP;part;220u;ahead of Gain, bipolar
+RGAIN1A RGAIN1B RGAIN2A RGAIN2B;part;var;Gain, dual 10k linear
+RGAINL1;part;1.74k;Gain's load
+CC2;part;47n;to Q2's follower
+RL2;part;180k;the follower's bias
+XB2F;part;OPA1655;Q2's gate follower
+RG2;part;100;to Q2's gate
+JQ2;part;J201;second stage
+RD2;part;82k;Q2's drain
+RS2A;part;590;Q2's source
+RS2B;part;6.04k;Q2's bias, from the follower's input to the diode
+RS2F;part;150;Q2's bias, the follower's output to the source node
+CS2B;part;3.9u;Q2's source bypass, polyester film 63 V
+DQ2K;part;1N4148;Q2's bias
+RQ2K;part;15k;Q2's bias
+CQ2K;part;22u;Q2's bias
+RTQ2A RTQ2B;part;var;Q2's bias trimmer, 10k, 25 turns
+RQ2R;part;2.49k;Q2's bias, the reference's feed
+XQ2R;part;LM4040-10;Q2's bias, 10 V reference, C grade
+RTQ2F;part;54.9k;Q2's bias, from the reference
+RTQ2W;part;10k;Q2's bias, from the trimmer's wiper
+RTQ2V;part;20k;Q2's bias, to the follower
+CTQ2 CQ2B;part;1u;Q2's bias, film
+XQ2C;part;OPA4140;Q2's bias follower, a quarter of Sag's package
+CST;part;15n;the stagger, polypropylene
+RSTT;part;18.7k;the stagger
+RSTB;part;29.4k;the stagger's tap
+RB3F;part;4.64k;stage after Q2
+RB3G;part;10k;stage after Q2
+XB3;part;OPA2134;stage after Q2
+CGA;part;22u;into Gain's second section, bipolar
+XBG;part;OPA2140;follower of Gain's second section
+RBGO;part;100;at its output pin, ahead of the lead to the Clip switch, inside its loop
+RBGF;part;1k;its feedback, from behind RBGO
+CBGF;part;220p;its feedback, from the pin
+RPDX;part;var;Clip's ladder, deck A, 0.1 %
+RPD0;part;3.32k;R0, the pad's leg, 0.1 %
+CPD0;part;50u;under the pad's leg: two 100 uF / 50 V low-leakage electrolytics (UKL1H101MPD) in series, back to back
+RGJ;part;100;the pair's gate, straight from the pad
+JQ3A JQ3B;part;J201;Clip's pair
+RS3A RS3B;why;;wires to the pair's sources (1 mOhm, to read the currents)
+RT3A;part;55.2k;the pair's tail
+RT3B;part;787;the tail's filter
+CT3;part;100u;the tail's filter
+RD3A RD3B;part;47k;the pair's drains
+CJO;part;100n;the pair's drain to its divider, polypropylene
+RJT;part;301k;the divider
+RJB;part;100k;the divider
+RS1AG RS1G;part;1k;the share stage's and the drive's legs, 0.1 %
+CS1AGC CS1GC;part;22u;under the legs
+RS1AF RS1DT RS1X;part;var;Clip's ladders (decks C, D, B), 0.1 %
+RS1MF;part;1.21k;makeup
+XS1A XS1S XS1B XS1M;part;OPA2134;drive, share stage, follower, makeup
+CS1AC;part;470p;the drive's compensation
+RS1BO;part;47;the drive stage's output, inside its loop
+RS1L;part;220;between the share stage's inputs, with CS1L
+CS1L;part;3.3n;between the share stage's inputs, C0G
+CS1FX;part;47p;across the share stage's feedback, C0G, soldered in
+DS1LCU0 DS1LCD0;part;TLHR5400;feedback strings
+DS1LCU1 DS1LCU2;part;1N4148;feedback strings
+RS1C;part;1k;first ceiling, 0.1 %
+DS1CU0 DS1CU1 DS1CD0 DS1CD1;part;TLHR5400;first ceiling
+DS1CU2 DS1CD2;part;1N4148;first ceiling
+RS1C2;part;1k;second ceiling
+DS1EU0 DS1EU1 DS1ED0 DS1ED1 DS1ED2;part;TLHR5400;second ceiling
+DS1EU2 DS1EU3;part;1N4148;second ceiling
+RS1DB;part;10k;divider leg, 0.1 %
+CS1DBC;part;2.2u;under the divider
+RS1MG;part;1k;makeup's leg
+RBP1 RBP2;part;4.99k;Shade's band-pass
+CBP1 CBP2;part;10n;Shade's band-pass, C0G
+RBP3;part;10k;Shade's band-pass
+XBP XSH;part;OPA2134;Shade's band-pass and summer
+CBPT;part;1u;ahead of Shade's pot, polyester
+RSHDA RSHDB;part;var;Shade, 2k linear
+RSHL;part;1.5k;Shade's pot, wiper to top
+RVS;part;680;Shade's VCR
+RVT;part;9.53k;Shade's VCR
+RVB;part;576;Shade's VCR
+JQ5;part;J201;Shade's VCR
+RVG1 RVG2;part;1M;the VCR's linearizing pair
+RSH1 RSHF;part;22k;the summer
+CHP;part;10n;side chain
+RHP;part;10.7k;side chain
+RFW1 RFW2 RFW4;part;10k;rectifier
+RFW3;part;20k;rectifier
+RFW5;part;340k;rectifier
+DFW1 DFW2;part;BAV199;rectifier
+DFW3;part;TLHR5400;rectifier's limit
+DFW4 DENV DVCC;part;1N4148;rectifier's limit, envelope, clamp
+XFW1 XFW2 XEB XVC;part;OPA2134;rectifier, buffer, offset stage
+RATT;part;2.2k;attack
+CENV;part;1u;envelope, film
+RREL;part;30.1k;release
+RSO1;part;5.11k;rest trimmer's feed
+RSO2;part;499;rest trimmer's foot
+RTQ5A RTQ5B;part;var;Shade's rest trimmer, 2k
+RSG;part;10k;offset stage
+RSF;part;5.62k;offset stage
+RVCC;part;4.7k;to the VCR's gate
+RDV1;part;13.7k;reverb driver's divider
+RDV2;part;7.5k;reverb driver's divider
+CSD1 CSD2;part;10n;driver's high-pass
+RSD1;part;68.1k;driver's high-pass
+RSD2;part;158k;driver's high-pass
+RSDF;part;3.32k;driver's lift of the highs
+RSDG;part;1k;driver's lift of the highs
+CSDG;part;100n;driver's lift of the highs, film
+XRD;part;OPA2134;reverb driver
+RRDS;part;47;driver to the tank
+VISND VTK;why;;the tank's current probe and its source
+LTKI RTKI LTKO RTKO;part;var;the tank, 9EB3C1B, its two coils
+RRLD;part;332k;recovery's load
+RRG;part;110;recovery
+RRF;part;8.45k;recovery
+CRF;part;2.7n;recovery
+RRL;part;35.7k;recovery's lift of the lows
+CRL;part;12n;recovery's lift of the lows
+XRR;part;OPA1655;recovery
+CRV;part;4.7u;recovery's coupling
+RREVS;part;499;ahead of Reverb: its second gang shorts the return behind it near 0
+RREV1A RREV1B RREV2;part;var;Reverb, dual 10k linear
+RREVP;part;1Meg;the mixer's wet input, if Reverb's wiper opens
+CMXD CMXR;part;4.7u;the mixer's inputs, polyester
+RMXD;part;10k;the mixer
+RMXR RMXF;part;5.76k;the mixer
+XMX;part;OPA2134;the mixer
+CMTOP;part;220u;ahead of Master, bipolar
+RMST1A RMST1B RMST2A RMST2B;part;var;Master, dual 10k linear
+RMTOP1 RMTOP2;part;511;above Master's gangs, on the board
+RMSTL1;part;1.8k;Master's load
+RMSTL2;part;120k;Master's load
+XMK;part;OPA1655;between Master's gangs, gives back what the mixer runs lower
+RMKF;part;909;its gain
+RMKG;part;1.24k;its gain
+CMKO;part;220u;its offset off Master's second gang, bipolar
+CC4;part;10n;to the driver pair, film
+RL4;part;680k;the driver pair's gate
+RG4B;part;10k;the driver pair's other gate
+JQ4A JQ4B;part;J201;the driver pair
+RT4A;part;36.8k;the driver pair's tail
+RT4B;part;562;the tail's filter
+CT4;part;100u;the tail's filter
+RD4A RD4B;part;6.8k;the driver pair's drains
+CO4;part;330n;infrasonic stage, polypropylene 5 %
+CPH2;part;820n;infrasonic stage, polypropylene 5 %
+RIN4;part;22.1k;infrasonic stage
+RPH1;part;3.09k;infrasonic stage
+XPH;part;OPA2140;infrasonic stage
+RPHF;part;604;the coil's correction
+RPHG;part;51.1k;the coil's correction
+CPHG;part;1.2n;the coil's correction, C0G
+RPAI;part;20k;into the LM3886
+CPAI;part;68p;into the LM3886, C0G
+XPA;part;LM3886;power amplifier
+RPF;part;20k;power amplifier's feedback
+RPG;part;1k;power amplifier's feedback
+CPG;part;50u;power amplifier's feedback: two 100 uF low-leakage electrolytics in series, back to back
+RNUA RNUB;part;var;offset trimmer, 100k
+RNUW;part;10M;offset trimmer's feed
+RZ;part;10;Zobel, 3 W
+CZ;part;470n;Zobel
+VISPK;why;;a current probe
+LOUT RLDC;part;var;the output coil and its own resistance
+ROUT;part;10;across the coil, 5 W
+RSRE LSL1 LSL2 RSL2 RSES LSES CSES;why;;the speaker
+RSNS;part;0.22;current sense, 10 W
+VJ VP15 VN15 VPR VNR RPR RNR;why;;ideal supplies of the signal deck: the transformer deck has the parts
+CRESP CRESN;part;10m;reservoirs
+RSAGP RSAGN;why;;wires from the reservoirs to the capacitors at the chip
+CLOCP CLOCN;part;4.7m;at the LM3886
+RDP1 RDP2 RDP3;part;9.76k;Sag's rectifier
+RDP4;part;4.87k;Sag's rectifier
+DDP1 DDP2;part;BAV199;Sag's rectifier, one package
+CDPS1 CDPS2 CDPS3 CDPS4;why;;the wiring at Sag's four inner nodes
+DDP3;part;BAV199;keeps Sag's last node above -0.6 V if an amplifier dies, half of a second package
+CDP1 CDP3;part;100p;Sag's amplifiers, C0G
+XDPA XDPB XDPC;part;OPA4140;Sag's amplifiers, one package; its fourth is Q2's bias follower
+RDP5;part;120k;Sag's fixed time
+CDP2A CDP2B;part;330n;Sag's fixed time, film, two in parallel: one that opens only halves the time
+RDP6;part;3.48k;into the knob's amplifier
+RDPA RDPB;part;var;Sag, 10k linear
+RDPX;part;100k;across Sag's pot
+RDPL;part;47.5k;Sag's bend
+RDPK;part;18.7k;into the driver pair's sources
+RADJP1 RADJN1;part;240;LM317 and LM337
+RADJP2 RADJN2;part;2.61k;LM317 and LM337
+VTA VTB RWA RWB BTA BTB VMENV;part;var;the transformer, its windings, and the mains
+DB1 DB2 DB3 DB4;part;1N4007;the bridge, GBU4D (modeled as 1N4007, four times the area)
+CJTP;part;47u;+22 V rail's doubler
+DJTA DJTB;part;1N4007;+22 V rail's doubler
+RJTAP;part;47;+22 V rail's doubler
+CJTAP;part;220u;+22 V rail's doubler
+IREGJ IREGP IREGN BREGJ BREGP BREGN;why;;what the regulators' loads draw (reg_draw.py checks them against the parts)
+ELIN CLH1 RLH1 CLH2 RLH2 VLDS BLDS ELD1 ELD2 RLDO;part;var;the LT3014B, as its data sheet's ripple rejection and output resistance
+CLDO;part;2.2u;the LT3014B's output
+RJF;part;100;+22 V rail's filter
+CJF;part;1m;+22 V rail's filter
+RGW LGW;why;;the ground wire
+BP15 BN15;part;var;the LM317 and LM337, following their inputs down
+BM8V VM8 BUV BMF BMU;why;;the LM3886's own mute pin and under-voltage lockout
+DM8A DM8B;part;1N4007;mute supply
+CM8N;part;4.7u;mute supply
+RM8N;part;10k;mute supply
+RM8D;part;1M;mute delay
+CM8D;part;10u;mute delay
+DM8R;part;1N4148;mute delay
+QM8U QMB;part;BC856B;mute
+RM8U;part;10k;to pin 8
+RPDF;part;22k;DC detector's filter
+CPDF;part;47u;DC detector's filter, bipolar
+QPD1 QPD2 QPDR QPDS QHD QSD1 QSD2 QSV3 QSV4 QSH QSC;part;BC846B;speaker protection
+DPD1 DHD DSDB1 DSDB2 DSM;part;1N4148;speaker protection
+RPDL;part;432k;turn-on delay
+CPDL;part;2.2u;turn-on delay, film
+RPDB;part;392k;to the detectors
+RLED;part;1.5k;the switch's LED feed, 1 W
+VLED;why;;a current probe
+RPDE;part;100k;bleed
+CHD;part;470n;power-on hold, film
+RHD;part;1M;power-on hold
+RHDE;part;270k;power-on hold
+XSPK;part;var;the speaker switch: VOM1271T, two MOSFETs, SMBJ33CA (speaker_switch.py)
+XSGA XSGB;part;OPA2134;short detector
+RSG1 RSG3;part;10k;short detector
+RSG2;part;30k;short detector
+RSG4;part;40.2k;short detector
+RSDB1 RSDB2;part;47k;short detector
+CSDB1 CSDB2;part;47n;short detector
+RSV1;part;18k;short detector
+RSV3;part;8.2k;short detector
+RSDC;part;470;short detector
+RSCB;part;511k;short detector
+RSHB;part;48.7k;short detector
+RSM;part;280k;short detector
+CSM;part;10u;short detector
+RBLD;part;40.2k;short detector
+RMBR;part;4.7k;mute by rail level: the reference's feed
+XMBR;part;LM4050;mute by rail level: 2.5 V reference, A grade
+RMBT1;part;54.9k;mute by rail level: + reservoir
+RMBU2;part;67.3k;mute by rail level: - reservoir
+RMBT2 RMBU1 RMBZ2;part;10k;mute by rail level
+RMBTH;part;215k;mute by rail level
+RMBZ1;part;287k;mute by rail level
+CMBP CMBN CMBPL;part;1n;mute by rail level
+XMBP XMBN;part;LM393B;mute by rail level
+RMBPL;part;22k;mute by rail level
+RMBQB;part;4.7k;mute by rail level
+RMBQE;part;10k;mute by rail level
+RMBQC;part;220;mute by rail level

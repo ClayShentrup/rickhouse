@@ -1,0 +1,157 @@
+* Rickhouse device models for ngspice (SPDX-License-Identifier: AGPL-3.0-or-later)
+*
+* Semiconductors: vendor SPICE cards as published (sources in hardware/README.md).
+* Op-amps and the LM3886 are macromodels built from their data sheets (gain-bandwidth, slew rate, open-loop gain,
+* output swing, voltage noise, supply current): ngspice has no transistor-level models of them that run a 40 s
+* transient in reasonable time. Each macro draws its output current from the supply pin on that half-cycle, so a
+* sagging rail is loaded by the audio exactly as the real part loads it.
+
+* ---------------------------------------------------------------- JFETs
+* J201, Fairchild/onsemi vendor model (IDSS = Beta*Vto^2 = 0.46 mA, inside the data sheet's 0.2-1.0 mA)
+.model J201 NJF(Beta=1.304m Betatce=-.5 Rd=1 Rs=1 Lambda=2.8m Vto=-.5961 Vtotc=-2.5m Is=114.5f Isr=1.091p N=1 Nr=2
++ Xti=3 Alpha=20u Vk=105 Cgd=4.06p M=.3876 Pb=.5 Fc=.5 Cgs=3.002p Kf=60.54E-18 Af=.5)
+
+* ---------------------------------------------------------------- diodes
+* (2026-12-10) Vishay TLHR5400, red GaAsP on GaP (datasheet rev. 2.7, Fig. 5): N 2, IS 2.5e-16, RS 12 ohm fit the curve within 0.03 V
+* from 1 to 50 mA; Cj 50 pF at 0 V (doc 83012 rev. 2.7, VR = 0 V, f = 1 MHz, typ); VR 15 V typ at 10 uA.
+* TT 90 ns (2026-12-12): the data sheet gives none; HP's high-efficiency red, the same GaAsP-on-GaP chip, lists speed of response
+* tau_s 90 ns typ (HLMP-0301, HP 5968-4160E, 1999; HLMP-C215, Avago AV02-1561EN, 2014). It was 4.32 us, kept from a generic red LED.
+* Replaces LEDRED (IS 93.1p, N 3.63, RS 42m), whose knee was far too soft (a 3-LED string read 0.53 V low at 10 uA).
+.model TLHR5400 D(IS=2.5e-16 N=2 RS=12 BV=15 IBV=10u CJO=50p VJ=.75 M=.333 TT=90n)
+* 1N4148, NXP (Philips) published model
+.model D1N4148 D(IS=4.352n N=1.906 BV=110 IBV=0.0001 RS=0.6458 CJO=0.7048p VJ=0.869 M=0.03 FC=0.5 TT=3.48n)
+* (2026-12-14) the input clamps, fitted to their data sheets' VF maxima (UH-20's fits): BAV199 (Nexperia, low-leakage pair) 0.9 V at
+* 1 mA, 1.0 at 10 mA, 1.1 at 50 mA, Cd 2 pF, trr 3 us; BAV99 (onsemi BAV99LT1) 715 mV at 1 mA, 855 at 10 mA, 1.0 V at 50 mA, 1.25 at
+* 150 mA, Cd 1.5 pF; ESDI: an op-amp's own input steering diodes to its supply pins (conducting about 0.6 V past a rail)
+.model BAV199 D(IS=9.6e-13 N=1.68 RS=0.6 CJO=2p M=0.33 VJ=0.7 TT=2u BV=85 IBV=1u)
+.model BAV99 D(IS=7.9e-9 N=2.36 RS=1.5 CJO=1.5p M=0.33 VJ=0.7 TT=6n BV=100 IBV=1u)
+.model ESDI D(IS=1e-14 N=1 RS=5)
+* 1N4007 (widely circulated card); the bridge uses it at area 4 to stand for a 4 A bridge (e.g. GBU4D)
+.model D1N4007 D(IS=7.02767n RS=0.0341512 N=1.80803 EG=1.05743 XTI=5 BV=1000 IBV=5e-08 CJO=1e-11 VJ=0.7 M=0.5 FC=0.5 TT=1e-07)
+* internal clamp of the macromodels' integrators (not a part)
+.model DCLAMP D(IS=1e-15 N=0.2)
+
+* ---------------------------------------------------------------- op-amp macromodel
+* OPAMP inp inn out vcc vee
+*   gbw   gain-bandwidth (Hz)         sr    slew rate (V/s)          a0   open-loop DC gain (V/V)
+*   p2    second pole (Hz)            dhi   swing short of V+ (V)     dlo  swing short of V- (V)
+*   ro    open-loop output resistance renn  input voltage noise as a resistor's Johnson noise (en^2 / 4kT)
+*   iq    quiescent current per amplifier (A)
+* Input stage: a transconductance gm, slew-limited at imax by tanh, into C1 || R1 (dominant pole); a second pole; an output
+* buffer that saturates smoothly (softplus, 0.15 V knee) inside the live supply pins. The integrator is clamped 1 V outside the
+* rails so the macro recovers from overdrive in microseconds, as the parts do.
+.subckt OPAMP inp inn out vcc vee params: gbw=8e6 sr=20e6 a0=1e6 p2=30e6 dhi=1.2 dlo=0.5 ro=40 renn=3.86k iq=2.5m
+Ren inp in1 {renn}
+.param c1=1n
+.param gm={2*3.14159265*gbw*c1}
+.param imax={sr*c1}
+B1 0 x I={imax}*tanh({gm}*(V(in1)-V(inn))/{imax})
+C1 x 0 {c1}
+R1 x 0 {a0/gm}
+Bxh xh 0 V=V(vcc)+1
+Bxl xl 0 V=V(vee)-1
+Dxh x xh DCLAMP
+Dxl xl x DCLAMP
+G2 0 y x 0 1
+R2 y 0 1
+C2 y 0 {1/(2*3.14159265*p2)}
+* (2026-12-15) the limits held on their own side of mid-supply, as in OPAMPX (they crossed below dhi + dlo of supply span)
+Bt t 0 V=0.5*(V(vcc)+V(vee)) + max(V(vcc)-{dhi}-0.5*(V(vcc)+V(vee)),0) + 0.02*ln(1+exp(-abs(V(vcc)-{dhi}-0.5*(V(vcc)+V(vee)))/0.02))
+Bb b 0 V=0.5*(V(vcc)+V(vee)) - max(0.5*(V(vcc)+V(vee))-V(vee)-{dlo},0) - 0.02*ln(1+exp(-abs(0.5*(V(vcc)+V(vee))-V(vee)-{dlo})/0.02))
+Bo o1 0 V=V(y) - 0.15*ln(1+exp((V(y)-V(t))/0.15)) + 0.15*ln(1+exp((V(b)-V(y))/0.15))
+Ro o1 o2 {ro}
+Vis o2 out 0
+Bsp vcc 0 I={iq} + 0.5*(i(Vis)+abs(i(Vis)))
+Bsn 0 vee I={iq} + 0.5*(abs(i(Vis))-i(Vis))
+.ends
+
+* (2026-12-15) OPAMPX: OPAMP plus three things the parts' sheets guarantee and the plain macro did not hold (the op-amp range audit,
+* work/inblock/oprange.py):
+*   - the input common-mode range: (V-) + vcml to (V+) - vcmh. Past it the input stage gives up the + input: the integrator is
+*     driven toward the rail on that side (2 x imax at full, a 20 mV tanh edge, so it outweighs the loop), as TI describes for its phase-reversal-protected
+*     parts ("the appropriate rail limits the output voltage", SBOS901C 7.3.2). A stage the fit relied on beyond its range now
+*     shows it, instead of following its input as an ideal part would.
+*     The term is gated on the supplies being up (above 8 V across them): with it live at zero supply, ngspice's operating point
+*     needs source stepping and falls to a transient start (2026-12-15).
+*   - the input steering diodes from each input pin to each supply pin (ESDI, about 0.6 V past a rail): an input pushed past a
+*     rail now draws current from whatever drives it, and charges the caps in that path, as the part does.
+*   - an output swing that depends on the load: the swing short of each rail is dhi (dlo) plus ro times the output current
+*     (the open-loop output resistance, as before) plus rhx (rlx) times the current on that side, fitted so that the sheet's
+*     guaranteed swing holds at both of its load points (10k and 2k for the OPA2134; the OPA1655 gives one point, 2k).
+*     Done as clamps on the output stage's internal voltage (Bt, Bb) that are explicit functions of the output pin's voltage:
+*     out <= vcc - dhi - (ro + rhx) I  <=>  o1 <= (vcc - dhi + (rhx/ro) out) / (1 + rhx/ro), and the same below.
+*   - the output current limit (isrc sourcing, isnk sinking: the sheet's short-circuit current), as the real part does it: past
+*     the limit the output current (sensed across ro) steals the gain stage's drive (4 x imax, a 1 mA edge), so the loop holds
+*     the current at the limit; gated on the supplies like the range term, and off in the operating point (time 0): there it
+*     gave ngspice false solutions (a follower into 10 ohm at 2.5 V with 0 V in). No output is near its limit at rest
+*     (oprange.py checks the operating point's currents). (2026-12-15: a series drop controlled by its own current, a tanh-limited output current and a
+*     clamp of o1 to out +- ro x the limit all stalled ngspice in the full amp; the old macro had no current limit at all.)
+.subckt OPAMPX inp inn out vcc vee params: gbw=8e6 sr=20e6 a0=1e6 p2=30e6 dhi=1.2 dlo=0.5 ro=40 renn=3.86k iq=2.5m vcml=2.5 vcmh=3.5 rhx=0 rlx=0 isrc=36m isnk=30m
+DIP1 inp vcc ESDI
+DIN1 vee inp ESDI
+DIP2 inn vcc ESDI
+DIN2 vee inn ESDI
+Ren inp in1 {renn}
+.param c1=1n
+.param gm={2*3.14159265*gbw*c1}
+.param imax={sr*c1}
+B1 0 x I={imax}*tanh({gm}*(V(in1)-V(inn))/{imax}) + {imax}*(1+tanh((V(vcc)-V(vee)-8)/0.5))*(0.5*(1+tanh((V(in1)-V(vcc)+{vcmh})/0.02)) - 0.5*(1+tanh((V(vee)+{vcml}-V(in1))/0.02))) + {imax}*(1+tanh((V(vcc)-V(vee)-8)/0.5))*(0.5*(1+tanh((time-5e-9)/1e-9)))*((1+tanh((-i(Vis)-{isnk})/0.001)) - (1+tanh((i(Vis)-{isrc})/0.001)))
+C1 x 0 {c1}
+R1 x 0 {a0/gm}
+Bxh xh 0 V=V(vcc)+1
+Bxl xl 0 V=V(vee)-1
+Dxh x xh DCLAMP
+Dxl xl x DCLAMP
+G2 0 y x 0 1
+R2 y 0 1
+C2 y 0 {1/(2*3.14159265*p2)}
+.param kh={rhx/ro}
+.param kl={rlx/ro}
+* (2026-12-15) the swing limits may not cross: while the supplies span less than dhi + dlo (switch-on, switch-off) t fell below b,
+* Bo's slope turned negative between them and ngspice's timestep collapsed (a power-on run, B3, 25.7 ms: rails at +-0.18 V). Each limit
+* is now held on its own side of mid-supply by a smooth max / min (k = 20 mV), so with the supplies down the output sits at mid-supply.
+Bt0 t0 0 V=(V(vcc)-{dhi}+{kh}*V(out))/(1+{kh})
+Bb0 b0 0 V=(V(vee)+{dlo}+{kl}*V(out))/(1+{kl})
+Bt t 0 V=0.5*(V(vcc)+V(vee)) + max(V(t0)-0.5*(V(vcc)+V(vee)),0) + 0.02*ln(1+exp(-abs(V(t0)-0.5*(V(vcc)+V(vee)))/0.02))
+Bb b 0 V=0.5*(V(vcc)+V(vee)) - max(0.5*(V(vcc)+V(vee))-V(b0),0) - 0.02*ln(1+exp(-abs(0.5*(V(vcc)+V(vee))-V(b0))/0.02))
+Bo o1 0 V=V(y) - 0.15*ln(1+exp((V(y)-V(t))/0.15)) + 0.15*ln(1+exp((V(b)-V(y))/0.15))
+Ro o1 o3 {ro}
+Vis o3 out 0
+Bsp vcc 0 I={iq} + 0.5*(i(Vis)+abs(i(Vis)))
+Bsn 0 vee I={iq} + 0.5*(abs(i(Vis))-i(Vis))
+.ends
+
+* OPA2134 half (TI SBOS058B): 8 MHz, 20 V/us, 120 dB, 8 nV/rtHz -> 3.86k, swing (V+)-1.2 / (V-)+0.5 into 10k, 4 mA per amp
+.subckt OPA2134 inp inn out vcc vee
+X1 inp inn out vcc vee OPAMPX gbw=8e6 sr=20e6 a0=1e6 p2=30e6 dhi=1.2 dlo=0.5 ro=40 renn=3.86k iq=4m vcml=2.5 vcmh=3.5 rhx=5.6 rlx=77.8
+* (2026-12-15) VCM (V-)+2.5 to (V+)-3.5 (SBOS058B, guaranteed); swing: 10k (V+)-1.2 / (V-)+0.5, 2k (V+)-1.5 / (V-)+1.2: with ro 40,
+* rhx 5.6 and rlx 77.8 meet both points (the 10k point 0.06 V on the safe side)
+.ends
+* OPA1642 half (TI SBOS484D): 11 MHz, 20 V/us, 5.1 nV/rtHz -> 1.57k, rail-to-rail output (0.2 V into 10k), 1.8 mA per amp
+.subckt OPA1642 inp inn out vcc vee
+X1 inp inn out vcc vee OPAMPX gbw=11e6 sr=20e6 a0=1e6 p2=40e6 dhi=0.2 dlo=0.2 ro=40 renn=1.57k iq=1.8m vcml=-0.1 vcmh=3.5
+* (2026-12-15) VCM (V-)-0.1 to (V+)-3.5 (SBOS484D)
+.ends
+
+* OPA1655 (TI SBOS901C): unity-gain bandwidth 20 MHz, 24 V/us, AOL 150 dB, 4.3 nV/rtHz at 1 kHz -> 1.12k (flat here; the 1/f rise,
+* 11.8 nV at 100 Hz, is added by the noise script), output to 0.25 V of either rail, 26 ohm open-loop output impedance, 3.9 mA. The
+* second pole (60 MHz) is ours: TI gives no open-loop phase, only a 100 pF capacitive-load rating at unity gain.
+.subckt OPA1655 inp inn out vcc vee
+X1 inp inn out vcc vee OPAMPX gbw=20e6 sr=24e6 a0=3e7 p2=60e6 dhi=0.25 dlo=0.25 ro=26 renn=1.12k iq=3.9m vcml=0 vcmh=2.25 rhx=0 rlx=0 isrc=100m isnk=100m
+* (2026-12-15) VCM (V-) to (V+)-2.25 (SBOS901C); swing (V-)+0.25 / (V+)-0.25 at 2k, its one point: dhi = dlo = 0.25 plus ro's
+* drop, so 0.25 V unloaded and 0.41 V at 2k (no better than the sheet at any load); ISC +-100 mA
+.ends
+
+* LM3886 (TI SNAS091C): GBWP 8 MHz, slew 19 V/us, AVOL 115 dB, dropout 1.6 V (+) / 2.5 V (-) at 100 mA rising with current
+* (modelled as a 0.25 ohm output resistance behind the dropout), input noise 2.0 uV IHF-A at 600 ohm -> about 17 nV/rtHz -> 17.5k,
+* quiescent 50 mA. The second pole at 1.0 MHz is ours, not TI's: TI publishes no open-loop phase, only that the part is stable
+* at a closed-loop gain of 10 or more; a 1 MHz equivalent pole gives 45 degrees of margin at noise gain 8, which is that rule.
+.subckt LM3886 inp inn out vcc vee
+X1 inp inn out vcc vee OPAMP gbw=8e6 sr=19e6 a0=5.6e5 p2=1.0e6 dhi=1.6 dlo=2.5 ro=0.25 renn=17.5k iq=25m
+.ends
+* 2N3906 general-purpose PNP (the widely used Fairchild / LTspice standard-library model); the LM3886 mute hold (design.PA_MUTE)
+.model 2N3906 PNP(Is=1.41f Xti=3 Eg=1.11 Vaf=18.7 Bf=180.7 Ne=1.5 Ise=0 Ikf=80m Xtb=1.5 Br=4.977 Nc=2 Isc=0 Ikr=0 Rc=2.5 Cjc=9.728p Mjc=.5776 Vjc=.75 Fc=.5 Cje=8.063p Mje=.3677 Vje=.75 Tr=33.42n Tf=179.3p Itf=.4 Vtf=4 Xtf=6 Rb=10)
+* 2N3904 general-purpose NPN (the widely used Fairchild / LTspice standard-library model); the speaker DC protection (design.DC_PROTECT)
+.model 2N3904 NPN(Is=6.734f Xti=3 Eg=1.11 Vaf=74.03 Bf=416.4 Ne=1.259 Ise=6.734f Ikf=66.78m Xtb=1.5 Br=.7371 Nc=2 Isc=0 Ikr=0 Rc=1 Cjc=3.638p Mjc=.3085 Vjc=.75 Fc=.5 Cje=4.493p Mje=.2593 Vje=.75 Tr=239.5n Tf=301.2p Itf=.4 Vtf=4 Xtf=2 Rb=10)
+* 2N5551 NPN, 160 V (Fairchild 2N5551/MMBT5551 data sheet's Spice model, verbatim); the speaker DC protection's detectors and driver
+.model 2N5551 NPN(Is=2.511f Xti=3 Eg=1.11 Vaf=100 Bf=242.6 Ne=1.249 Ise=2.511f Ikf=.3458 Xtb=1.5 Br=3.197 Nc=2 Isc=0 Ikr=0 Rc=1 Cjc=4.883p Mjc=.3047 Vjc=.75 Fc=.5 Cje=18.79p Mje=.3416 Vje=.75 Tr=1.202n Tf=560p Itf=50m Vtf=5 Xtf=8 Rb=10)

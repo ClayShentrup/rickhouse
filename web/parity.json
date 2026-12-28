@@ -1,0 +1,13 @@
+{
+  "about": "Settings tools/web_parity.mjs renders through the browser's engine and the native renderer; knobs not named are at the plug-in's defaults.",
+  "settings": [
+    { "name": "defaults", "knobs": {} },
+    { "name": "line", "knobs": { "output": 1 } },
+    { "name": "clean, reverb 10", "knobs": { "gain": 2.5, "reverb": 10 } },
+    { "name": "lead, clip 5", "knobs": { "gain": 9, "master": 4, "clip": 5 } },
+    { "name": "sag 10, master 10", "knobs": { "gain": 8, "sag": 10, "master": 10 } },
+    { "name": "all at 10", "knobs": { "gain": 10, "treble": 10, "bass": 10, "shade": 10, "clip": 10, "sag": 10, "reverb": 10, "master": 10 } },
+    { "name": "all at 0 but gain and master", "knobs": { "gain": 10, "treble": 0, "bass": 0, "shade": 0, "clip": 0, "sag": 0, "reverb": 0, "master": 10 } }
+  ],
+  "moves": { "name": "every knob turned while playing", "at": [0.5, 1, 1.5, 2], "values": [{ "gain": 9, "sag": 8 }, { "clip": 7, "shade": 9 }, { "treble": 2, "bass": 9, "reverb": 6 }, { "master": 9, "gain": 3, "output": 1 }] }
+}
