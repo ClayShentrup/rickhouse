@@ -1,0 +1,6 @@
+These scripts are copies as they ran on the owner's Mac. They are for reading and porting: their paths (~/rickhouse-eng-work, ~/amp-coord, ~/hanwell-work, ~/uh20-work) don't exist elsewhere, and none of them was tried from here. The tested, portable tools are in ../turns and ../null.
+hold.py holdtol.py   level at rest between Clip's positions (mean .20 / single .80 dB; .25 / .90 with tolerances)     spread.py     one pair's own tolerance spread
+halves12j.py         Clip's halves, limit .985 (needs ../suite and a CLI with taps)                                  clipsize.py   how big Clip's change is
+phongrid.py vpicks.py phonfast.py phonrss.py pairphon.py onesum.py endsset.py oneset.py   the pick/phon test: harder is never quieter     grid12_chosen.json   the 12 extra settings of the grid's step 2, chosen beforehand
+touch.py             level against pick strength      null.py   the null of whole signals      renumber.py preset4.py   the one renumbering of presets and defaults, and how a preset's position is chosen
+pushtext.txt         draft of a paragraph for hardware/DESIGN.md      alJ2.sh spec_J2.json   after_loud on the engine      quietwave.py   test sound for turns in quiet playing      buildvb18.sh   how the study build was made

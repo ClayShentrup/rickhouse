@@ -1,0 +1,19 @@
+# Checks run before commit 28cc264 (Treble's taper)
+models_check.py      exit 0  LM3886P  supplies 0-70 V: PASS (monotone at every span)
+macro_supply.py      exit 0  macro_supply (Rickhouse): 0 FAIL
+macro_rails.py       exit 0  macro_rails: 0 FAIL
+macro_equiv.py       exit 0  macro_equiv: 0 FAIL
+no_programmable.py   exit 0  no_programmable: 0 FAIL, 0 REVIEW
+opmargins --sweep    exit 0  sweep, power: 22 ideal elements, 0 unlisted
+stages.py            exit 0  stages: PASS, 0 rest points in doubt over 24 part x temperature rows (bin-only corners not judged)
+q2rest.py            exit 0  q2rest: PASS, 0 rows; netlist 97161a1c23d1
+pairs.py             exit 0  pairs: PASS, 0 faults (speaker DC over 1 mV with any pairing; a pair inside the rule over 0.5 dB, H2 over -35 dB or under a third of the tail)
+j201_bag.py          exit 0  j201_bag: PASS
+ledger_check.py      exit 0  ledger_check: PASS, 0 of 39 rows
+PASS: ledger_check: PASS, 0 of 39 rows
+PASS: parts_check: PASS: 447 elements in 16 forms, each a part or a declared reason
+PASS: offset_dc: PASS
+PASS: film_leak: PASS, 0 of 45 over a third of the limit, 2.89 mV   netlist 97161a1c23d1
+PASS: stageloop: PASS, 0 of 25 stages under 45 degrees; Clip 0,1,2,3,4,5,6,7,8,9,10,11; Clip's wires 10 and 15 cm, 1 pF per cm   netlist 97161a1c23d1
+PASS: clip_turn planted: PASS
+COMMITTED 28cc2641f52a7e3051f0b76c86e14840bb0ddd72 netlist 97161a1c23d1

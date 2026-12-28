@@ -1,0 +1,11 @@
+(for hardware/DESIGN.md, through the circuit builder; figures from law 9e6da365 on Opus: replace by the repeat on the WAV and the final parts before sending)
+
+The slow push at the loudest settings. A hard low note moves the driver's input slowly up or down while the next notes play, and at Gain 10 / Master 10 the
+power section is already at its ceiling. The largest case in the four recordings (red-rocks-riff, 13.285 s) lets the note fall 5.9 dB for about 13 ms; with
+everything below 60 Hz taken out of the input it falls 1.9 dB, so the push accounts for 4.1 dB. The next largest gap adds 1.1 dB and the median 0.2; at
+Gain 9 / Master 4 none adds more than 0.1 dB.
+Accepted as ordinary clipping: a memoryless clipper with the same gain and the same ceilings, fed with the same signal, falls about as far and comes back
+about as fast (table), and nothing in the amplifier stays charged afterward. No limit was moved for it. Smaller coupling capacitors (table) take off at most
+0.9 dB of it and cost bass, so they stay as they are.
+| with the push / without, dB | falls | back within 1 dB after |   (from push4.txt)
+| what the push adds, dB | as built 4.1 | CC1 3.3 nF 3.4 | CB1 10 nF 3.8 | CC4 4.7 nF 3.2 |   (from clipdyn/push3_caps.txt)

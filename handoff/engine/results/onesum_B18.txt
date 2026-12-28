@@ -1,0 +1,6 @@
+PASS Mic chorus 21.80 s turned 0-20           typical 0.592 | Q1 +0.011 Q2 +0.072 Q3 +0.085 Q4 +0.054 Q5 +0.003 drain +0.007 | root-sum-square 0.716
+PASS Mic E4 hard turned 20-100                typical 0.542 | Q1 +0.000 Q2 +0.003 Q3 +0.012 Q4 +0.004 Q5 +0.006 drain +0.048 | root-sum-square 0.592
+PASS terminals E4 hard turned 20-100          typical 0.367 | Q1 +0.000 Q2 +0.002 Q3 +0.002 Q4 +0.004 Q5 +0.002 drain +0.037 | root-sum-square 0.405
+PASS terminals chorus 21.80 s turned 0-20     typical 0.364 | Q1 +0.012 Q2 +0.054 Q3 +0.052 Q4 +0.062 Q5 +0.000 drain +0.004 | root-sum-square 0.462
+PASS Mic E4 hard 20-100                       typical 0.146 | Q1 +0.005 Q2 +0.002 Q3 +0.008 Q4 +0.008 Q5 +0.001 drain +0.000 | root-sum-square 0.159
+PASS terminals E4 hard 20-100                 typical 0.109 | Q1 +0.003 Q2 +0.002 Q3 +0.002 Q4 +0.021 Q5 +0.006 drain +0.002 | root-sum-square 0.131

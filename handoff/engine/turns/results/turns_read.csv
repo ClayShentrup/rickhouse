@@ -1,0 +1,128 @@
+setting,pair,reading,turn,moments
+10/10,0-1,0.960,up D late contact 3 start 52 (all moments),all moments
+10/10,1-2,0.906,up D late contact 3 start 52 (all moments),all moments
+10/10,2-3,0.772,down D early contact 2 start 770 (all moments),all moments
+10/10,3-4,0.409,up D late contact 3 start 49 (all moments),all moments
+10/10,4-5,0.291,up B late contact 3 start 123 (all moments),all moments
+10/10,5-6,0.369,down A early contact 1 start 193 (all moments),all moments
+10/10,6-7,0.403,up C late contact 3 start 367 (all moments),all moments
+10/10,7-8,0.452,up C late contact 3 start 369 (all moments),all moments
+10/10,8-9,0.366,down D early contact 3 start 40 (all moments),all moments
+10/10,9-10,0.390,down A early contact 1 start 387 (all moments),all moments
+10/10,10-11,0.500,up C early contact 4 start 670 (all moments),all moments
+8/10,0-1,0.594,up D late contact 3 start 28,every second moment
+8/10,1-2,0.564,up D late contact 3 start 28 (all moments),all moments
+8/10,2-3,0.445,down D early contact 2 start 746,every second moment
+8/10,3-4,0.178,down B late contact 2 start 408,every second moment
+8/10,4-5,0.135,down A early contact 2 start 122,every second moment
+8/10,5-6,0.147,up B late contact 4 start 662,every second moment
+8/10,6-7,0.261,down D early contact 3 start 24,every second moment
+8/10,7-8,0.483,down D early contact 3 start 22,every second moment
+8/10,8-9,0.463,up A late contact 4 start 654,every second moment
+8/10,9-10,0.718,up A late contact 4 start 654,every second moment
+8/10,10-11,0.897,up C early contact 4 start 656 (all moments),all moments
+5/10,0-1,0.656,up D late contact 3 start 18,every second moment
+5/10,1-2,0.620,up D late contact 3 start 18,every second moment
+5/10,2-3,0.469,down D early contact 2 start 398,every second moment
+5/10,3-4,0.262,up B early contact 4 start 26,every second moment
+5/10,4-5,0.345,up B late contact 4 start 26,every second moment
+5/10,5-6,0.408,up B late contact 3 start 262,every second moment
+5/10,6-7,0.430,up C early contact 4 start 648,every second moment
+5/10,7-8,0.706,up C early contact 4 start 648,every second moment
+5/10,8-9,0.693,up C early contact 4 start 648,every second moment
+5/10,9-10,0.623,up C early contact 4 start 648,every second moment
+5/10,10-11,0.599,up B early contact 4 start 506,every second moment
+2/10,0-1,0.514,down C early contact 1 start 346,every second moment
+2/10,1-2,0.502,down D late contact 1 start 346,every second moment
+2/10,2-3,0.391,up C late contact 3 start 260,every second moment
+2/10,3-4,0.441,up B late contact 3 start 260,every second moment
+2/10,4-5,0.538,up A early contact 3 start 260,every second moment
+2/10,5-6,0.545,up A late contact 4 start 300,every second moment
+2/10,6-7,0.437,up B late contact 3 start 260,every second moment
+2/10,7-8,0.560,up A late contact 4 start 298,every second moment
+2/10,8-9,0.561,up A late contact 4 start 298,every second moment
+2/10,9-10,0.563,up A late contact 4 start 298,every second moment
+2/10,10-11,0.563,up A late contact 4 start 298,every second moment
+0.5/10,0-1,0.772,up C late contact 3 start 286,every second moment
+0.5/10,1-2,0.765,up D early contact 3 start 286,every second moment
+0.5/10,2-3,0.623,down C late contact 1 start 408,every second moment
+0.5/10,3-4,0.682,down B late contact 1 start 410,every second moment
+0.5/10,4-5,0.808,down A early contact 1 start 412,every second moment
+0.5/10,5-6,0.807,down A early contact 1 start 414,every second moment
+0.5/10,6-7,0.664,up B late contact 3 start 326,every second moment
+0.5/10,7-8,0.813,up B late contact 3 start 328,every second moment
+0.5/10,8-9,0.814,up B late contact 3 start 328,every second moment
+0.5/10,9-10,0.814,up B late contact 3 start 328,every second moment
+0.5/10,10-11,0.813,up A early contact 3 start 328,every second moment
+1/10,0-1,0.728,up C late contact 3 start 286,every second moment
+1/10,1-2,0.721,up D early contact 3 start 286,every second moment
+1/10,2-3,0.584,up C late contact 3 start 324,every second moment
+1/10,3-4,0.642,up B late contact 3 start 324 (all moments),all moments
+1/10,4-5,0.768,up A early contact 3 start 326 (all moments),all moments
+1/10,5-6,0.769,up A early contact 3 start 328 (all moments),all moments
+1/10,6-7,0.629,up B late contact 3 start 330,every second moment
+1/10,7-8,0.777,up B late contact 3 start 330,every second moment
+1/10,8-9,0.776,up B late contact 3 start 330,every second moment
+1/10,9-10,0.775,up B late contact 3 start 330,every second moment
+1/10,10-11,0.777,up A early contact 3 start 332,every second moment
+3/10,0-1,0.596,down D early contact 2 start 572,every second moment
+3/10,2-3,0.418,down D early contact 2 start 572,every second moment
+3/10,4-5,0.559,up B early contact 4 start 20,every second moment
+3/10,6-7,0.454,up B early contact 4 start 20,every second moment
+3/10,8-9,0.640,up A early contact 3 start 718,every second moment
+3/10,10-11,0.641,up A early contact 3 start 718,every second moment
+3.75/10,1-2,0.613,down D early contact 2 start 392,every second moment
+3.75/10,3-4,0.406,up B early contact 4 start 20,every second moment
+3.75/10,5-6,0.556,up A early contact 4 start 24,every second moment
+3.75/10,7-8,0.585,up A early contact 4 start 24,every second moment
+3.75/10,9-10,0.611,up A early contact 3 start 254,every second moment
+4/10,0-1,0.655,down D early contact 2 start 392,every second moment
+4/10,2-3,0.465,down D early contact 2 start 394,every second moment
+4/10,4-5,0.488,down A late contact 2 start 116,every second moment
+4/10,6-7,0.477,up A early contact 4 start 24,every second moment
+4/10,8-9,0.611,up A early contact 3 start 254,every second moment
+4/10,10-11,0.640,up A early contact 3 start 254,every second moment
+6/10,1-2,0.621,up D late contact 3 start 22,every second moment
+6/10,3-4,0.210,down B late contact 2 start 402,every second moment
+6/10,5-6,0.286,up A early contact 4 start 28,every second moment
+6/10,7-8,0.649,up C early contact 4 start 650,every second moment
+6/10,9-10,0.772,up A late contact 4 start 650,every second moment
+6/10,10-11,0.706,up C early contact 4 start 652,every second moment
+7/10,0-1,0.644,up D late contact 3 start 26,every second moment
+7/10,2-3,0.482,down D early contact 2 start 744,every second moment
+7/10,4-5,0.183,up B late contact 4 start 32,every second moment
+7/10,6-7,0.260,down D early contact 3 start 20,every second moment
+7/10,8-9,0.689,up A late contact 4 start 652,every second moment
+7/10,10-11,0.852,up C early contact 4 start 654,every second moment
+8.5/10,0-1,0.566,up D late contact 3 start 30,every second moment
+8.5/10,1-2,0.537,up D late contact 3 start 30,every second moment
+8.5/10,3-4,0.168,down B late contact 2 start 410,every second moment
+8.5/10,5-6,0.159,up B late contact 4 start 664,every second moment
+8.5/10,7-8,0.482,down D early contact 3 start 24,every second moment
+8.5/10,9-10,0.587,up C early contact 4 start 656,every second moment
+8.5/10,10-11,0.859,up C early contact 4 start 656,every second moment
+9/10,0-1,0.564,up D late contact 3 start 32,every second moment
+9/10,1-2,0.537,up D late contact 3 start 32,every second moment
+9/10,2-3,0.430,down D early contact 2 start 752,every second moment
+9/10,4-5,0.155,up B late contact 4 start 668,every second moment
+9/10,6-7,0.240,down D early contact 3 start 28,every second moment
+9/10,8-9,0.410,down D early contact 3 start 26,every second moment
+9/10,10-11,0.751,up C early contact 4 start 658,every second moment
+9.25/10,0-1,0.584,up D late contact 3 start 34,every second moment
+9.25/10,1-2,0.557,up D late contact 3 start 34,every second moment
+9.25/10,3-4,0.189,up D late contact 3 start 34,every second moment
+9.25/10,5-6,0.162,up B late contact 4 start 670,every second moment
+9.25/10,7-8,0.446,down D early contact 3 start 30,every second moment
+9.25/10,9-10,0.401,up B late contact 4 start 588,every second moment
+9.25/10,10-11,0.665,up C early contact 4 start 660,every second moment
+9.5/10,0-1,0.907,up D late contact 3 start 50,every second moment
+9.5/10,2-3,0.638,up D late contact 3 start 50,every second moment
+9.5/10,4-5,0.145,down A early contact 2 start 812,every second moment
+9.5/10,6-7,0.213,down D early contact 3 start 34,every second moment
+9.5/10,8-9,0.398,down D early contact 3 start 30,every second moment
+9.5/10,10-11,0.566,up C early contact 4 start 662,every second moment
+10/5.3,1-2,0.536,up D early contact 3 start 336,every second moment
+10/5.3,3-4,0.172,down D late contact 1 start 670,every second moment
+10/5.3,5-6,0.144,down C late contact 3 start 336,every second moment
+10/5.3,7-8,0.218,down D early contact 3 start 544,every second moment
+10/5.3,9-10,0.167,up C late contact 3 start 132,every second moment

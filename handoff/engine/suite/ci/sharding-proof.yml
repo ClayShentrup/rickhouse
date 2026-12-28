@@ -1,0 +1,160 @@
+# amp-sanity sharding proof on GitHub Actions (2026-12-02, decided). Copy to .github/workflows/ on a throwaway branch of an amp
+# repo whose tools/ holds the master suite (amp_sanity.py, perceptual.py, peaq.py, pristine.py, spice_null.py), and run it by hand.
+# It renders the same tier unsharded and as N shards plus their merge, then requires the merged report to equal the unsharded one
+# row for row (the cpu check's rows excepted: they are wall-clock timings), and reports how many items the merge replayed.
+name: sharding proof
+
+on:
+  workflow_dispatch:
+    inputs:
+      tier: {description: "amp_sanity tier", default: "quick"}
+      shards: {description: "N", default: "4"}
+
+# (2026-12-03, the review ruling) every run step in bash with -eo pipefail: a pipe never hides a failing command
+defaults:
+  run:
+    shell: bash
+
+env:
+  AMP: hanwell
+  OS_DEFINE: HW_OS
+  SPEC: tests/sanity/hanwell.json
+  TIER: ${{ github.event.inputs.tier || 'quick' }}
+  N: ${{ github.event.inputs.shards || '4' }}
+  PY_REQS: "numpy scipy soundfile pyloudnorm"
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      list: ${{ steps.p.outputs.list }}
+    steps:
+      - id: p
+        timeout-minutes: 2
+        run: echo "list=$(python3 -c "import json; print(json.dumps(list(range(1, int('${N}') + 1))))")" >> "$GITHUB_OUTPUT"
+
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        timeout-minutes: 10
+      - run: git submodule update --init --depth 1 extern/rootstock
+        timeout-minutes: 10
+      - run: sudo apt-get update && sudo apt-get install -y clang
+        timeout-minutes: 15
+      - name: the CLIs
+        timeout-minutes: 20
+        run: |
+          mkdir -p build; CXX="clang++ -std=c++20 -O3 -DNDEBUG -Iextern/rootstock/include"
+          $CXX tools/${AMP}_cli.cpp -o build/${AMP}_cli & $CXX -D${OS_DEFINE}=32 tools/${AMP}_cli.cpp -o build/${AMP}_cli32 & wait
+      - uses: actions/setup-python@v5
+        timeout-minutes: 10
+        with:
+          python-version: "3.12"
+      - name: stamp the CLIs (the freshness guard's build record)
+        timeout-minutes: 15
+        run: |
+          python -m venv ~/.venv && ~/.venv/bin/pip install ${PY_REQS}
+          ~/.venv/bin/python -W ignore tools/amp_sanity.py --stamp build/${AMP}_cli build/${AMP}_cli32 --spec "$SPEC"
+      - uses: actions/upload-artifact@v4
+        timeout-minutes: 10
+        with:
+          name: clis
+          path: build/
+
+  run:
+    needs: [plan, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(format('["unsharded",{0}]', join(fromJSON(needs.plan.outputs.list), ','))) }}
+    steps:
+      - uses: actions/checkout@v4
+        timeout-minutes: 10
+      - run: git submodule update --init --depth 1 extern/rootstock
+        timeout-minutes: 10
+      - uses: actions/download-artifact@v4
+        timeout-minutes: 10
+        with:
+          name: clis
+          path: build/
+      - run: chmod +x build/* && sudo apt-get update && sudo apt-get install -y ngspice
+        timeout-minutes: 15
+      - uses: actions/setup-python@v5
+        timeout-minutes: 10
+        with:
+          python-version: "3.12"
+      - run: python -m venv ~/.venv && ~/.venv/bin/pip install ${PY_REQS}
+        timeout-minutes: 15
+      - name: ${{ matrix.part }}
+        timeout-minutes: 320
+        run: |
+          A="tools/amp_sanity.py $SPEC --cli build/${AMP}_cli --cli32 build/${AMP}_cli32 --tier $TIER --ci --jobs 4"
+          # (2026-12-03, the Hanwell developer's proof run 47071300295: a crash left no report and the run still went green) FAIL rows
+          # are data here (the proof compares reports, not verdicts), so the exit code is reported, not fatal; a traceback, or a
+          # missing report, fails the step
+          start=$(date +%s); rc=0
+          if [ "${{ matrix.part }}" = unsharded ]; then OUT=unsharded.json; ~/.venv/bin/python -W ignore $A --json unsharded.json > part.log 2>&1 || rc=$?
+          else OUT=shard_${{ matrix.part }}.json.gz; ~/.venv/bin/python -W ignore $A --shard ${{ matrix.part }}/${N} --shard-out "$OUT" > part.log 2>&1 || rc=$?; fi
+          tail -3 part.log; echo "${{ matrix.part }}: $(( $(date +%s) - start )) s, exit $rc" | tee -a "$GITHUB_STEP_SUMMARY"
+          if grep -q "^Traceback" part.log; then echo "::error::${{ matrix.part }} crashed"; grep -B2 -A25 "^Traceback" part.log | head -60; exit 1; fi
+          [ -s "$OUT" ] || { echo "::error::${{ matrix.part }} wrote no report ($OUT)"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        timeout-minutes: 10
+        with:
+          name: part-${{ matrix.part }}
+          if-no-files-found: error
+          path: |
+            unsharded.json
+            shard_*.json.gz
+            part.log
+
+  merge:
+    needs: [run]
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+        timeout-minutes: 10
+      - run: git submodule update --init --depth 1 extern/rootstock
+        timeout-minutes: 10
+      - uses: actions/download-artifact@v4
+        timeout-minutes: 15
+        with:
+          pattern: "*"
+          path: in/
+          merge-multiple: true
+      - run: mkdir -p build && cp in/${AMP}_cli in/${AMP}_cli32 in/${AMP}_cli.stamp in/${AMP}_cli32.stamp build/ && chmod +x build/* && sudo apt-get update && sudo apt-get install -y ngspice
+        timeout-minutes: 15
+      - uses: actions/setup-python@v5
+        timeout-minutes: 10
+        with:
+          python-version: "3.12"
+      - run: python -m venv ~/.venv && ~/.venv/bin/pip install ${PY_REQS}
+        timeout-minutes: 15
+      - name: merge, then compare with the unsharded report
+        timeout-minutes: 300
+        run: |
+          set -o pipefail
+          for f in in/unsharded.json $(seq -f "in/shard_%g.json.gz" 1 ${N}); do [ -s "$f" ] || { echo "::error::missing part report $f"; exit 1; }; done
+          start=$(date +%s); rc=0
+          ~/.venv/bin/python -W ignore tools/amp_sanity.py $SPEC --cli build/${AMP}_cli --cli32 build/${AMP}_cli32 --tier $TIER --ci --jobs 4 \
+            --merge in/shard_*.json.gz --json merged.json > merge.log 2>&1 || rc=$?
+          echo "merge: $(( $(date +%s) - start )) s, exit $rc" | tee -a "$GITHUB_STEP_SUMMARY"
+          if grep -q "^Traceback" merge.log; then echo "::error::the merge crashed"; grep -A25 "^Traceback" merge.log | head -40; exit 1; fi
+          { grep -E "merge of|failed of|computed|from the shards" merge.log || echo "(no merge summary line)"; } | tail -5 | tee -a "$GITHUB_STEP_SUMMARY"
+          [ -s merged.json ] || { echo "::error::the merge wrote no report"; exit 1; }
+          ~/.venv/bin/python - <<'EOF' | tee -a "$GITHUB_STEP_SUMMARY"
+          import json, sys
+          a = json.load(open("in/unsharded.json"))["results"]; b = json.load(open("merged.json"))["results"]
+          key = lambda r: (r["test"], r["case"], r["status"], r["detail"])
+          ka = [key(r) for r in a if r["test"] != "cpu"]; kb = [key(r) for r in b if r["test"] != "cpu"]
+          d = [(x, y) for x, y in zip(ka, kb) if x != y]
+          print(f"rows: unsharded {len(a)}, merged {len(b)}; identical apart from cpu timings: {ka == kb} ({len(d)} differing)")
+          for x, y in d[:5]: print("  U", x[:3], x[3][:150]); print("  M", y[:3], y[3][:150])
+          sys.exit(0 if ka == kb and len(a) == len(b) else 1)
+          EOF
