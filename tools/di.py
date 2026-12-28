@@ -37,11 +37,15 @@ def emf_from_jack(v, sr=48000, f_lim=20000.0):
     e = np.fft.irfft(F / h_load(f, D.APOLLO["R"], D.APOLLO["C"]), N)[:n]
     return sosfiltfilt(butter(4, f_lim, fs=sr, output="sos"), e)
 
+FEED = 8
 def write_source(path, y, sr=48000, t0=0.0, hold=3):
+    # (2026-12-28) filesource joins its rows by straight lines. Between rows at 48 kHz that puts images of every note around 48 kHz into the amp (a tone at f stands (f / (48000 - f))^2 under itself there: -39 dB at 5 kHz, -90 at 275 Hz),
+    # and where a stage clips they fall back into the audible band. The lines also take the top off the note itself: .3 dB at 5 kHz, 1.3 at 10 kHz (sinc squared). The plug-in band-limits first; so does this now: FEED times the rate, then the lines. A wave that already comes at more than 96 kHz is written as it is.
     # (2026-12-16) XSPICE's filesource restarts its table from the first row once time passes the last row: a table ending at
     # (n - 1) / sr under a transient to n / sr stepped back to y[0] in the last sample. The table now runs `hold` samples past
     # t0 + n / sr, holding the last value (tools/ngcheck.py refuses a run whose table ends before the stop).
     y = np.asarray(y, float); y = np.r_[y, np.full(hold, y[-1])]
+    if sr <= 96000: y = resample_poly(y, FEED, 1, padtype="edge"); sr = sr * FEED
     t = t0 + np.arange(len(y)) / sr
     np.savetxt(path, np.column_stack([t, y]), fmt="%.17g")   # (2026-12-09) full precision: 9-digit times collided with ngspice's grid (a timestep of ~eps x t, "timestep too small")
 
