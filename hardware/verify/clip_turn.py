@@ -197,7 +197,7 @@ class Pair:
         """seq = [(time, state)], the chord held: the speaker's voltage as a function of time. calm: when the capacitors may settle fast; put: [(time, volts)] added to the charge of the pair's capacitor CJO; lev: [(time, factor)] on the chord"""
         ev = {d: [(t, st["ABCDE".index(d)]) for t, st in seq] for d in "ABCDE"}
         for d in ev: ev[d] = [z for k, z in enumerate(ev[d]) if k == 0 or z[1] != ev[d][k - 1][1]]
-        L = moving(stage(), ev) + [chord(self.amp)] + (self.hurry(calm) if HURRY and calm else []); step = lambda q: "PWL(0 0 " + " ".join(f"{x:.9g} {a:.9g} {x + TR:.9g} {b:.9g}" for (x, b), a in zip(q, [0.0] + [z[1] for z in q])) + ")"
+        L = moving(stage(), ev) + [chord(self.amp)] + (self.hurry(calm) if HURRY and calm else []); step = lambda q: ("PWL(" if q and q[0][0] == 0 else "PWL(0 0 ") + " ".join(f"{x:.9g} {a:.9g} {x + TR:.9g} {b:.9g}" for (x, b), a in zip(q, [0.0] + [z[1] for z in q])) + ")"
         if PLANT_CPD0: k = [n for n, l in enumerate(L) if l.startswith("CPD0 ")]; assert len(k) == 1; L[k[0]] = " ".join([*L[k[0]].split()[:3], f"{PLANT_CPD0:g}"])
         if put: k = [n for n, l in enumerate(L) if l.startswith("CJO ")]; assert len(k) == 1; w = L[k[0]].split(); L[k[0]] = f"CJO {w[1]} xcjo {w[3]}"; L.append(f"VCJO xcjo {w[2]} {step(put)}")
         if lev: k = [n for n, l in enumerate(L) if "BTIN gaw 0 V = " in l]; assert len(k) == 1 and L[k[0]].endswith("*min(time/.02,1)"); L[k[0]] += "*(1+v(lev))"; L.append(f"VLEV lev 0 {step([(x, f - 1) for x, f in lev])}")
