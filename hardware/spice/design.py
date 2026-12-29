@@ -164,10 +164,10 @@ CLIPL = dict(Rled=47e3, n_dn=0, n_si=0, n_up=0, n_up_si=0, n_cu=1, n_cu_si=2, n_
 # makeup's 2.21. ceil2: the second ceiling, behind the makeup through Rc2, today's strings; its follower drives the next stage. Cfa: the drive stage's lead capacitor.
 CLIPS = dict(R0=3.32e3, R0s=1.0e3, Rg=1e3, Rd=10e3, Rc=1e3, Rc2=1e3, Rmf=1.21e3, Rlag=220, Clag=3.3e-9, Rbo=47, Cgl=22e-6, Cdv=2.2e-6, Cpad=50e-6, Cfa=470e-12,
              # the switch's decks: series resistors between taps, from the deck's common end, each with the position its far end feeds (position 0: the common end itself)
-             A=[(73.2, 1), (26.1, 2), (200, 3), (732, 4), (1580, 5), (2210, 6), (3010, 7), (4120, 8), (5620, 9), (7680, 10), (10500, 11)],
-             B=[(21.5, 1), (8.45, 2), (59, 3), (221, 4), (475, 5), (665, 6), (909, 7), (1240, 8), (1690, 9), (2320, 10), (3160, 11)],
-             C=[(232, 11), (88.7, 10), (47.5, 1), (88.7, 9), (205, 8), (210, 2), (86.6, 7), (374, 6), (51.1, 3), (69.8, 5), (41.2, 4)],
-             D=[(3400, 11), (634, 1), (324, 10), (1500, 9), (2260, 8), (1470, 2), (1820, 7), (3920, 3), (191, 6), (1210, 5), (249, 4)],
+             A=[(73.2, 1), (26.1, 2), (200, 3), (1020, 4), (1720, 5), (2340, 6), (2460, 7), (4120, 8), (5620, 9), (7680, 10), (10500, 11)],
+             B=[(21.5, 1), (8.45, 2), (59, 3), (309, 4), (517, 5), (706, 6), (741, 7), (1240, 8), (1690, 9), (2320, 10), (3160, 11)],
+             C=[(232, 11), (88.7, 10), (6.81, 1), (130, 9), (205, 8), (127, 2), (169, 7), (284, 6), (140, 3), (45.3, 5), (60.4, 4)],
+             D=[(3400, 11), (210, 1), (750, 10), (1500, 9), (2260, 8), (549, 2), (2740, 7), (3120, 6), (796, 3), (1090, 5), (459, 4)],
              # the share stage's lead capacitor (C0G), the same at every position. E: what a deck of its own switched to it until 2026-12-27; nothing now, the lag network (Rlag, Clag) holds the loop
              Cfix=47e-12, E=[0.0] * 12,
              ceil1=(["TLHR5400", "TLHR5400", "D1N4148"], ["TLHR5400", "TLHR5400", "D1N4148"]),       # up / down strings to ground

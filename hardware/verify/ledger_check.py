@@ -16,7 +16,7 @@ a0 = lambda n: float(re.search(r"a0=([\d.e]+)", sub(n)).group(1))
 grep = lambda p, s: s in rd(p)
 R = [   # id, found, wanted, parts-list line, words on it
     ("R1211.1 Clip strings", {k: D.CLIPL[k] for k in ("n_cu", "n_cu_si", "n_cd", "n_cd_si")}, dict(n_cu=1, n_cu_si=2, n_cd=1, n_cd_si=0), "Clip", ["feedback strings 1 + 1, first ceiling 2 + 2, second ceiling 2 + 3"]),
-    ("R1211.4 Clip drive", [round(a, 1) for _, a in D.clip_steps()], [0.0, 2.7, 5.4, 7.5, 7.9, 7.8, 7.4, 5.8, 4.4, 3.3, 2.4, 1.8], "Clip", ["232 (11), 88.7 (10), 47.5 (1), 88.7 (9), 205 (8), 210 (2), 86.6 (7), 374 (6), 51.1 (3), 69.8 (5), 41.2 (4)"]),
+    ("R1211.4 Clip drive", [round(a, 1) for _, a in D.clip_steps()], [0.0, 2.5, 5.1, 7.5, 7.9, 7.7, 7.0, 5.8, 4.4, 3.3, 2.4, 1.8], "Clip", ["232 (11), 88.7 (10), 6.81 (1), 130 (9), 205 (8), 127 (2), 169 (7), 284 (6), 140 (3), 45.3 (5), 60.4 (4)"]),
     ("R1212.1 Clip LED card", [card("TLHR5400")[k] for k in ("CJO", "TT")], ["50p", "90n"], "Clip", ["TLHR5400"]),
     ("R1212.2 share stage", [D.CLIPS["R0"], D.CLIPS["R0s"]], [3320, 1000], "Clip", ["3.32k (R0", "1.00k (R0s"]),
     ("R1214.4 blocking caps", [D.CLIPS["Cgl"], D.CLIPS["Cdv"], D.CLIPS["Cpad"], D.GAIN_CIN, D.SHADE["Cin"], D.MIX["Cin"], D.MASTER_CIN], [22e-6, 2.2e-6, 50e-6, 220e-6, 1e-6, 4.7e-6, 220e-6], "Mix, Master", ["4.7 uF / 63 V", "220 uF / 25 V"]),
