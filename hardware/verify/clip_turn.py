@@ -572,7 +572,7 @@ def control(P_):
             for d, g, up in PLAN:
                 pa = q.path(d, g, up); y = Y[(d, g, up, ph[0])]; r0 = judge(q, d, g, up, Y, ph); w = np.arange(len(y)); s = q.S[pa[0][1]][(w + ph[0]) % NP].copy()
                 for t, _, b, _ in pa: k = int(round(t / DT)); s[k:] = q.S[b][(w[k:] + ph[0]) % NP]
-                read = lambda y, k: judge(q, d, g, up, {(d, g, up, ph[0]): y}, ph)[k][1]
+                read = lambda y, k: judge(q, d, g, up, {(d, g, up, ph[0]): y}, [ph[0]])[k][1]
                 def put(y, k, t, x): i = int(round(t / DT)) + 2; z = y.copy(); z[i:i + len(c)] += (x * r0[k][2] * c)[:len(z) - i]; return z
                 def smallest(k, t, sg):   # volts at the speaker of the smallest 0.05 ms click right at the contact that is caught (the first 0.1 ms counts only what lies outside the span old-new)
                     i = int(round(t / DT)) + 2; lo, hi = 0.0, 100.0

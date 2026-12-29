@@ -17,7 +17,7 @@ let failed = 0; const check = (ok, msg) => { if (!ok) failed++; console.log(`${o
 {   // the page against the plug-in
   const src = readFileSync(join(root, 'source/PluginProcessor.cpp'), 'utf8'), defs = {}; let bad = 0;
   for (const m of src.matchAll(/knob\("(\w+)",\s*"[^"]*",\s*([-\d.]+)f\)/g)) defs[m[1]] = Number(m[2]);
-  for (const m of src.matchAll(/AudioParameterInt>\(ParameterID\{"(\w+)", 1\}, "[^"]*", \d+, \d+, (\d+)\)/g)) defs[m[1]] = Number(m[2]);
+  for (const m of src.matchAll(/AudioParameterInt>\(ParameterID\{"(\w+)", 1\}, "[^"]*", \d+, [^,]+, (\d+)\)/g)) defs[m[1]] = Number(m[2]);
   for (const m of src.matchAll(/AudioParameterChoice>\(ParameterID\{"(\w+)", 1\}, "[^"]*", StringArray\{[^}]*\}, (\d+)\)/g)) defs[m[1]] = Number(m[2]);
   for (const [k, v] of Object.entries(defs)) if (!(k in byKey) || amp.params[byKey[k]].def !== v) { bad++; console.log(`  ${k}: ${k in byKey ? amp.params[byKey[k]].def : 'missing'} on the page, ${v} in the plug-in`); }
   check(!bad && Object.keys(defs).length === 9, `defaults: ${Object.keys(defs).length} of the plug-in's 9 parameters read, ${bad} different on the page`);

@@ -936,13 +936,15 @@ The rule for Q2's harmonics has two halves: the even part may move by .5 dB, or 
 
   The largest gate current is 8.1 mA, with the diode open (Q2's source goes to -6.4 V); the J201 takes 50 mA. In every other row it is .2 mA or less.
 
-## Sag: the driver pair's tail droops with the speaker's current (2026-12-24)
+## Sag: the driver pair's tail droops with the speaker's voltage (2026-12-24, updated 2026-12-29)
+
+**2026-12-29 update (voltage sense):** Sensing speaker current (`sk`) deepened Sag as a held chord decayed because the speaker's impedance drops at low frequencies once upper harmonics die out, causing the tail to decay faster (`-0.63 -> -1.16 dB/s`) and steady level to drop `-5.0..-5.3 dB`. `RDP1` and `RDP3` now sense the LM3886 output voltage `po` directly (`RDP1 = RDP3 = 499k`, `RDP2 = 49.9k`, `RDP4 = 24.9k`, `RDP6 = 10.5k`; same `79 ms` filter and `OPA4140` quad, zero added parts). Steady level now drops `-2.4..-2.7 dB` at Sag 10, held-chord tails sustain longer (`+0.18..+0.30 dB/s`), `pump_fx` wet gain drops from `+1.33 dB` to `<= +0.04 dB`, and worst-case quad DC offset at Sag 10 drops 30x from `+0.90%` to `+0.03%` of driver tail current (`offset_dc.py`, `stageloop.py` `DPA 64.2°`, `DPB 58.0°`, `DPC 64.4°`).
 
 **Why not in the power supply.** Until now Sag was a 0-10 ohm rheostat in each of the chip's rails. It measured almost nothing: Gain 10 / Master 10, Sag 10: 0.37 dB of squash and 0.63 dB of loudness, against the family's
 rule of 1 dB for each quarter of the knob. The driver pair ahead of the chip clips first, and its rails are regulated, so its ceiling never moved. More resistance does not cure it (20 ohm: 1.07 dB in all) and costs heat.
 
-**The circuit.** The speaker's current is read at the 0.22 ohm sense resistor, rectified, smoothed with 79 ms (RDP5 x CDP2A and CDP2B), scaled by the knob and sent through 18.7k into the pair's sources. That takes away tail current, so
-the ceiling falls as a supply's would that has up to 28 ohm in series, 28 ohm at Sag 10. The more the speaker draws, the lower the ceiling, from the softest note up; there is no threshold.
+**The circuit.** Originally the speaker's current was read at the 0.22 ohm sense resistor (replaced on 2026-12-29 by reading the speaker's voltage at `po`, above), rectified, smoothed with 79 ms (RDP5 x CDP2A and CDP2B), scaled by the knob and sent through 18.7k into the pair's sources. That takes away tail current, so
+the ceiling falls as a supply's would. The more the speaker is driven, the lower the ceiling, from the softest note up; there is no threshold.
 - Three amplifiers, not two. With one amplifier after the rectifier and the knob as a plain divider behind it, that amplifier has to give the whole droop at every setting. It sat at its rail for 83 % of a loud riff at Sag 5, so the
   droop was a fixed amount and did not follow the playing. The squash figure did not show it. `sagfast.py hand planted` keeps that circuit as the fault the check has to catch.
 - The knob is one ordinary 10k linear pot: from its start to the wiper it is the last amplifier's feedback, from the wiper to its end, with 47.5k across, it stands in series with the 18.7k. So the droop goes as

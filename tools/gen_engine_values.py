@@ -10,7 +10,7 @@ Needs numpy, scipy and ngspice."""
 import hashlib, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path[:0] = [os.path.join(ROOT, "hardware", "spice"), os.path.join(ROOT, "tools")]
 OUT = os.path.join(ROOT, "source", "dsp", "RickhouseValues.h")
-TOPOLOGY = "e4fd1803cbf15e00"
+TOPOLOGY = "3b0144aba55023f4"
 for k in list(os.environ):
     if k.startswith("RH_") and k not in ("RH_DI_DIR", "RH_SUITE_DIR", "RH_WORK"): sys.exit(f"gen_engine_values: {k} is set; the engine is generated from the circuit without overrides")
 import netlist as N, design as D

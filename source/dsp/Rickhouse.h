@@ -340,8 +340,8 @@ private:
             const double e = (x + paK_ * z * o - q) / (1 + paK_ * z * d), n = std::clamp(x - std::clamp(e, -0.3, 0.3), vn_ - 1.16, vp_ + 1.16), s = n - x; x = n; o = knee(x, hi, lo, d); ++solves; if (std::abs(s) < 1e-7) break;
         }
         paX_ = x; const double J = -o * (1 / v::LM3886.ro); y = pa.close(&J); const double po = y[1], io = (o - po) * (1 / v::LM3886.ro), sk = y[2]; t.po = po; t.sk = sk; if (io > 0) iPos_ += io; else iNeg_ -= io;
-        // Sag's rectifier and its 79 ms, heard by the driver at the next inner sample
-        const double w = sagC_ * sagX_ - sk * (1 / v::RDP1); sagX_ = sagOut_(w); const double half = sagX_ > 0 ? (w - sagC_ * sagX_) * v::RDP2 : 0, ir = sk * (1 / v::RDP3) + half * (1 / v::RDP4);
+        // Sag's rectifier (senses speaker voltage po) and its 79 ms, heard by the driver at the next inner sample
+        const double w = sagC_ * sagX_ - po * (1 / v::RDP1); sagX_ = sagOut_(w); const double half = sagX_ > 0 ? (w - sagC_ * sagX_) * v::RDP2 : 0, ir = po * (1 / v::RDP3) + half * (1 / v::RDP4);
         dps_ += T_ / (v::CDP2A + v::CDP2B) * (-ir - dps_ * (1 / v::RDP5)); t.dps = dps_; t.vps = vp_; t.vns = vn_; t.spj = y[3]; return y[3] - sk;   // the speaker's own terminals: behind the output coil, up to 0.4 dB under the chip's pin at 16 kHz
     }
 

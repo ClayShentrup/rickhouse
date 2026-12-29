@@ -3,7 +3,7 @@
 #pragma once
 
 namespace rickhouse::values {
-inline constexpr const char* kNetlist = "dd8b835f0ffe";   // netlist.src_hash()
+inline constexpr const char* kNetlist = "f7a0c872be01";   // netlist.src_hash()
 
 // the deck's own names (ohms, farads, henries, volts, amperes)
 inline constexpr double VJ = 22.0;   // vj 0
@@ -222,15 +222,15 @@ inline constexpr double RSES = 38.5559;   // spd sk
 inline constexpr double LSES = 0.00722129;   // spd sk
 inline constexpr double CSES = 0.000274706;   // spd sk
 inline constexpr double RSNS = 0.22;   // sk 0
-inline constexpr double RDP1 = 9760.0;   // sk dpa
-inline constexpr double RDP2 = 9760.0;   // dph dpa
+inline constexpr double RDP1 = 499000.0;   // po dpa
+inline constexpr double RDP2 = 49900.0;   // dph dpa
 inline constexpr double CDP1 = 1e-10;   // dpo dpa
-inline constexpr double RDP3 = 9760.0;   // sk dpb
-inline constexpr double RDP4 = 4870.0;   // dph dpb
+inline constexpr double RDP3 = 499000.0;   // po dpb
+inline constexpr double RDP4 = 24900.0;   // dph dpb
 inline constexpr double RDP5 = 120000.0;   // dps dpb
 inline constexpr double CDP2A = 3.3e-07;   // dps dpb
 inline constexpr double CDP2B = 3.3e-07;   // dps dpb
-inline constexpr double RDP6 = 3480.0;   // dps dpc
+inline constexpr double RDP6 = 10500.0;   // dps dpc
 inline constexpr double CDP3 = 1e-10;   // dpw dpc
 inline constexpr double RDPX = 100000.0;   // dpw dpc
 inline constexpr double RDPL = 47500.0;   // dpw dpe

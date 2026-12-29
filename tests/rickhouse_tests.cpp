@@ -62,7 +62,7 @@ int main() {
       const double f1 = 10 * std::log10(d[2] / d[3]), f2 = 10 * std::log10(d[3] / d[4]); check(std::min(f1, f2) > 6, "the same: the trace it leaves dies away, dB a second", std::min(f1, f2)); }
     // no network state wanders off while the sound repeats: a second of one note against four seconds later
     { double worst = 0; for (int q : {0, 1, 4, 7, 10}) { Params p{9, 6, 4, 5, (double)q, 2, 0, 6}; auto e = amp(48000, p); double a = 0, b = 0;
-          for (int i = 0; i < 48000 * 6; ++i) { e->process(0.8 * std::sin(2 * M_PI * 220 * i / 48000.0)); const double m = e->c.largestState(); if (i >= 48000 && i < 96000) a = std::max(a, m); if (i >= 240000) b = std::max(b, m); }
+          for (int i = 0; i < 48000 * 6; ++i) { e->process(0.8 * std::sin(2 * kit::kPi * 220 * i / 48000.0)); const double m = e->c.largestState(); if (i >= 48000 && i < 96000) a = std::max(a, m); if (i >= 240000) b = std::max(b, m); }
           worst = std::max(worst, b / a); }
       check(worst < 1.02, "a held note: the networks' largest state, 4 s later over now", worst); }
     // the converters' delay is the one reported, to a host sample: a tone up and down, its phase against the input's

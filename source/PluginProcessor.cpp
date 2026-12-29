@@ -25,13 +25,13 @@ juce::AudioProcessorValueTreeState::ParameterLayout RickhouseProcessor::createLa
             AudioParameterFloatAttributes().withStringFromValueFunction([](float v, int) { return String(v, 1); })));
     };
     knob("gain", "Gain", 8.f);
-    knob("treble", "Treble", 6.f);
-    knob("bass", "Bass", 4.f);
+    knob("treble", "Treble", 7.f);
+    knob("bass", "Bass", 3.3f);
     knob("shade", "Shade", 5.f);
     l.add(std::make_unique<AudioParameterInt>(ParameterID{"clip", 1}, "Clip", 0, rickhouse::values::kClipTop, 0));   // a rotary switch of 12 positions
     knob("sag", "Sag", 3.f);
     knob("reverb", "Reverb", 0.f);
-    knob("master", "Master", 5.f);
+    knob("master", "Master", 5.3f);
     // what the listener hears it through, not a control of the amp: last, and apart on the panel
     l.add(std::make_unique<AudioParameterChoice>(ParameterID{"output", 1}, "Output", StringArray{"Mic", "Line"}, 0));
     return l;

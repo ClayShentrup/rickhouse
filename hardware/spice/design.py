@@ -41,10 +41,10 @@ VREF_DIV = (200e3, 22e3)   # Q1's gate reference from VJ: 22 * 22k / 222k = 2.18
 XFMR = dict(vac=20.0, rw=0.25, f=60.0)  # 2 x 20 VAC toroid (e.g. Antek AS-2220, 200 VA); winding resistance per half (assumed)
 C_RES = 10e-3      # reservoir per rail (2 x 4700 uF + ... : 10 mF)
 C_LOC = 4.7e-3     # at the LM3886, wired to the reservoir (until 2026-12-24 Sag's rheostat, 0-10 ohm per rail, sat between them)
-# Sag (2026-12-24, DESIGN.md "Sag"): the speaker's current, as the sense resistor shows it, rectified (Rr, Rr2, two BAV199 halves), smoothed in a fixed time (Rf x two Cf, 79 ms; two, so that one that opens only halves it) and scaled by the knob, goes through
-# Rk into the driver pair's sources: it takes tail current away, so the pair's ceiling falls as a tired supply's would. The knob is one linear pot, from its start to the wiper the last
+# Sag (2026-12-24, updated 2026-12-29, DESIGN.md "Sag"): the speaker's voltage (po), rectified (Rs, Rr, Rr2, two BAV199 halves), smoothed in a fixed time (Rf x two Cf, 79 ms; two, so that one that opens only halves it) and scaled by the knob, goes through
+# Rk into the driver pair's sources: it takes tail current away, so the pair's ceiling falls as a tired supply's would. Sensing voltage instead of current keeps sag decaying with a held chord's envelope rather than rising as speaker impedance drops at low frequencies. The knob is one linear pot, from its start to the wiper the last
 # amplifier's feedback, from the wiper to its end, with RL across, in series with Rk: the droop goes as x / (Rk + (1 - x) Pot || RL). At 0 the last amplifier stands at 0 V. Rpar: the pot's track open.
-SAG = dict(Rr=9.76e3, Rr2=4.87e3, Cr=100e-12, Rf=120e3, Cf=0.33e-6, Rin=3.48e3, Pot=10e3, Rpar=100e3, RL=47.5e3, Rk=18.7e3)
+SAG = dict(Rs=499e3, Rr=49.9e3, Rr2=24.9e3, Cr=100e-12, Rf=120e3, Cf=0.33e-6, Rin=10.5e3, Pot=10e3, Rpar=100e3, RL=47.5e3, Rk=18.7e3)
 
 # ------------------------------------------------------------------ input
 # (2026-12-14, the input follower: UH-20's input block, DESIGN.md "Input") the jack's 1.5M and the C0G (Cin; sized so a pickup's

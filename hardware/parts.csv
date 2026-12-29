@@ -211,8 +211,9 @@ VJ VP15 VN15 VPR VNR RPR RNR;why;;ideal supplies of the signal deck: the transfo
 CRESP CRESN;part;10m;reservoirs
 RSAGP RSAGN;why;;wires from the reservoirs to the capacitors at the chip
 CLOCP CLOCN;part;4.7m;at the LM3886
-RDP1 RDP2 RDP3;part;9.76k;Sag's rectifier
-RDP4;part;4.87k;Sag's rectifier
+RDP1 RDP3;part;499k;Sag's rectifier (speaker voltage sense)
+RDP2;part;49.9k;Sag's rectifier
+RDP4;part;24.9k;Sag's rectifier
 DDP1 DDP2;part;BAV199;Sag's rectifier, one package
 CDPS1 CDPS2 CDPS3 CDPS4;why;;the wiring at Sag's four inner nodes
 DDP3;part;BAV199;keeps Sag's last node above -0.6 V if an amplifier dies, half of a second package
@@ -220,7 +221,7 @@ CDP1 CDP3;part;100p;Sag's amplifiers, C0G
 XDPA XDPB XDPC;part;OPA4140;Sag's amplifiers, one package; its fourth is Q2's bias follower
 RDP5;part;120k;Sag's fixed time
 CDP2A CDP2B;part;330n;Sag's fixed time, film, two in parallel: one that opens only halves the time
-RDP6;part;3.48k;into the knob's amplifier
+RDP6;part;10.5k;into the knob's amplifier
 RDPA RDPB;part;var;Sag, 10k linear
 RDPX;part;100k;across Sag's pot
 RDPL;part;47.5k;Sag's bend

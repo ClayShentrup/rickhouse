@@ -9,12 +9,12 @@ struct Preset { const char* name; double gain, treble, bass, shade, clip, sag, r
 inline const std::vector<Preset>& presets() {
     static const std::vector<Preset> p = {
         //                      gain   treble bass shade clip sag  reverb  master
-        {"Edge of Breakup",      8,     6,    4,    5,     0,    3,   0,      5},
-        {"Clean with Spring",    5,     6,    5,    3,     0,    0,   5,      6.75},
-        {"Tight Crunch",         9.25,  7,    2,    4,     3,    0,   0,      4},
-        {"Compressed Crunch",    9.5,   5,    5,    7,     8,    5,   2.5,    4.25},
-        {"Sagging Crunch",       8.5,   4,    6.5,  2,     0,    10,  0,      5.5},
-        {"Dark Clean",           3.75,  0.5,  6.5,  8,     0,    2,   2,      8.25},
+        {"Edge of Breakup",      8, 7, 3.3, 5, 0, 3, 0, 5.3},
+        {"Clean with Spring",    5, 7, 3.9, 3, 0, 0, 5, 7.2},
+        {"Tight Crunch",         9.25, 7.7, 1.9, 4, 4, 0, 0, 4.3},
+        {"Compressed Crunch",    9.5, 6.3, 3.9, 7, 9, 5, 2.5, 4.5},
+        {"Sagging Crunch",       8.5, 5.6, 7, 2, 0, 10, 0, 5.9},
+        {"Dark Clean",           3.75, 1.8, 7, 8, 0, 2, 2, 8.7},
     };
     return p;
 }
