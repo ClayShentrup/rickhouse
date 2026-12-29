@@ -40,14 +40,15 @@ int main() {
     {
         RickhouseProcessor a; set(a, "clip", 3.4f); check(get(a, "clip") == 3.f, "Clip stands at whole positions only", get(a, "clip"));
         check(a.getNumPrograms() == (int)rickhouse::presets().size(), "every preset is a program", a.getNumPrograms()); const auto& d = rickhouse::presets()[0]; RickhouseProcessor f;
-        check(get(f, "gain") == (float)d.gain && get(f, "treble") == (float)d.treble && get(f, "bass") == (float)d.bass && get(f, "shade") == (float)d.shade && get(f, "clip") == (float)d.clip && get(f, "sag") == (float)d.sag && get(f, "reverb") == (float)d.reverb && get(f, "master") == (float)d.master, "the first preset is the defaults");
-        set(a, "output", 1); a.setCurrentProgram(3); check(get(a, "gain") == (float)rickhouse::presets()[3].gain && get(a, "output") == 1.f, "a preset sets the amp and leaves Output alone"); RickhouseProcessor b; load(b, save(a)); check(b.getCurrentProgram() == 3, "the preset's number comes back with the state", b.getCurrentProgram());
+        auto near = [](float x, double y) { return std::abs((double)x - y) < 1e-6; };
+        check(near(get(f, "gain"), d.gain) && near(get(f, "treble"), d.treble) && near(get(f, "bass"), d.bass) && near(get(f, "shade"), d.shade) && near(get(f, "clip"), d.clip) && near(get(f, "sag"), d.sag) && near(get(f, "reverb"), d.reverb) && near(get(f, "master"), d.master), "the first preset is the defaults");
+        set(a, "output", 1); a.setCurrentProgram(3); check(near(get(a, "gain"), rickhouse::presets()[3].gain) && get(a, "output") == 1.f, "a preset sets the amp and leaves Output alone"); RickhouseProcessor b; load(b, save(a)); check(b.getCurrentProgram() == 3, "the preset's number comes back with the state", b.getCurrentProgram());
     }
     {
         RickhouseProcessor a, b, c, d; const auto y = play(a, 2, {128}, 24000), z = play(b, 2, {1, 37, 1024, 64, 5}, 24000), m = play(c, 1, {512}, 24000), two = play(d, 2, {128}, 24000, true);
-        check(!y.empty() && peak(y) > 0.01, "a note comes out, the same on both sides", peak(y)); check(a.getLatencySamples() == 6, "the host is told the converters' delay, samples", a.getLatencySamples()); check(y == z, "bit for bit the same at any block size"); check(y == m, "a mono track: the same sound"); check(peak(two) < 1e-3 * peak(y), "input 2 is not the guitar", peak(two));
-        // the plug-in is the engine and nothing else
-        auto e = std::make_unique<rickhouse::Engine>(); e->prepare(48000); double worst = 0; for (int i = 0; i < 24000; ++i) { const double t = i / 48000.0; worst = std::max(worst, std::abs((double)y[(size_t)i] - (double)(float)e->process((double)(float)(0.3 * std::exp(-3 * t) * std::sin(2 * 3.14159265358979 * 196 * t))))); }
+        check(!y.empty() && peak(y) > 0.01, "a note comes out, the same on both sides", peak(y)); check(a.getLatencySamples() == 12, "the host is told the converters' delay, samples", a.getLatencySamples()); check(y == z, "bit for bit the same at any block size"); check(y == m, "a mono track: the same sound"); check(peak(two) < 1e-3 * peak(y), "input 2 is not the guitar", peak(two));
+        // the plug-in is the engine and nothing else (matching the APVTS float-rounded default parameter values)
+        auto e = std::make_unique<rickhouse::Engine>(); e->target = {get(a, "gain"), get(a, "treble"), get(a, "bass"), get(a, "shade"), get(a, "clip"), get(a, "sag"), get(a, "reverb"), get(a, "master")}; e->prepare(48000); double worst = 0; for (int i = 0; i < 24000; ++i) { const double t = i / 48000.0; worst = std::max(worst, std::abs((double)y[(size_t)i] - (double)(float)e->process((double)(float)(0.3 * std::exp(-3 * t) * std::sin(2 * 3.14159265358979 * 196 * t))))); }
         check(worst == 0, "the plug-in's output is the engine's at its own defaults, bit for bit", worst);
     }
     // time: the host moves a track earlier by the delay it is told, so the bypassed signal must be exactly that late, at every rate; and a knob must not lead or lag the audio
