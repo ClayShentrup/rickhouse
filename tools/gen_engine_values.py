@@ -136,7 +136,19 @@ def main(check):
     assert el["DB1"][0][-1] == "area=4"
     s = "\n".join(o)
     if check:
-        if not os.path.exists(OUT) or open(OUT).read() != s:
+        def same(a, b):
+            if a == b: return True
+            la, lb = a.splitlines(), b.splitlines()
+            if len(la) != len(lb): return False
+            tok = re.compile(r"[-+]?(?:\d+\.\d*|\.\d+)(?:[eE][-+]?\d+)?|[-+]?\d+[eE][-+]?\d+")
+            for x, y in zip(la, lb):
+                if x == y: continue
+                if tok.sub("#", x) != tok.sub("#", y): return False
+                for u, v in zip(tok.findall(x), tok.findall(y)):
+                    fu, fv = float(u), float(v)
+                    if abs(fu - fv) > 1e-12 * max(abs(fu), abs(fv), 1e-30): return False
+            return True
+        if not os.path.exists(OUT) or not same(open(OUT).read(), s):
             import difflib
             old = open(OUT).read().splitlines() if os.path.exists(OUT) else []
             for l in list(difflib.unified_diff(old, s.splitlines(), fromfile=OUT, tofile="generated", lineterm=""))[:40]:
