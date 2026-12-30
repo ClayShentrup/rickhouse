@@ -136,7 +136,12 @@ def main(check):
     assert el["DB1"][0][-1] == "area=4"
     s = "\n".join(o)
     if check:
-        if not os.path.exists(OUT) or open(OUT).read() != s: sys.exit("gen_engine_values: source/dsp/RickhouseValues.h differs from the circuit: run tools/gen_engine_values.py")
+        if not os.path.exists(OUT) or open(OUT).read() != s:
+            import difflib
+            old = open(OUT).read().splitlines() if os.path.exists(OUT) else []
+            for l in list(difflib.unified_diff(old, s.splitlines(), fromfile=OUT, tofile="generated", lineterm=""))[:40]:
+                print(l)
+            sys.exit("gen_engine_values: source/dsp/RickhouseValues.h differs from the circuit: run tools/gen_engine_values.py")
         print(f"RickhouseValues.h matches the circuit (netlist {N.src_hash()}, topology {topo})"); return
     open(OUT, "w").write(s); print(f"wrote {OUT} (netlist {N.src_hash()}, topology {topo})")
 if __name__ == "__main__": main("--check" in sys.argv[1:])
