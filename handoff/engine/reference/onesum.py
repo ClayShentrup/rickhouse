@@ -1,5 +1,0 @@
-"""onesum.py [CORNER ..]: rises over nominal per J201 position (the worst of the corners), and J2's drain at its ends, added root-sum-square. STUDY"""
-import json, sys, os, numpy as np; W = os.path.expanduser("~/rickhouse-eng-work/runs/"); C = sys.argv[1:] or ["b166v078", "b166v035"]; f = lambda v: float((np.maximum.accumulate(v) - np.array(v)).max())
-def r(j): D = json.load(open(W + j + ".json")); return {(o.split("_")[-1], p.split("|")[1], ("0-20", "20-100", "held")[i]): max(f(D[o][q][i]) for q in D[o] if q.split("|")[1] == p.split("|")[1]) for o in D for p in D[o] for i in range(3)}
-n = r("ends_nominal"); S = {q: [r(f"one_{q}_{c}") for c in C if os.path.exists(W + f"one_{q}_{c}.json")] for q in ("Q1", "Q2", "Q3", "Q4", "Q5")}; S["drain"] = [r("ends_dlow"), r("ends_dhigh")]
-for k in sorted(n, key=lambda k: -n[k])[:6]: e = {q: max([0] + [a[k] - n[k] for a in A]) for q, A in S.items()}; t = n[k] + np.sqrt(sum(v * v for v in e.values())); print(f"{'PASS' if t <= .79 and n[k] <= .7 else 'FAIL'} {' '.join(k):40s} typical {n[k]:.3f} | " + " ".join(f"{q} +{v:.3f}" for q, v in e.items()) + f" | root-sum-square {t:.3f}")
