@@ -3,13 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Rickhouse: an edge-of-breakup JFET guitar amp voiced for the Telecaster. Coming soon.">
-<style>body{margin:0} img{max-width:100%}</style>
+<meta name="description" content="Rickhouse: an edge-of-breakup solid-state JFET guitar amp voiced for the Telecaster, simulated from its circuit, with a browser player, audio samples, and Mac and Windows installers.">
 <title>Rickhouse</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="play/player/player.css">
+<link rel="modulepreload" href="play/amp.js">
+<link rel="modulepreload" href="play/player/player.js">
 <style>
-/* Layout: light through the slats of a barrel warehouse on an overcast day. One hero (name + the amp's faceplate, playable), then a quiet reading column. */
+/* Layout: light through the slats of a barrel warehouse on an overcast day. */
 :root {
   --bg: #e7e9e8;          /* overcast sky, a little Puget Sound grey */
   --bg-2: #dcdfdf;
@@ -22,9 +25,6 @@
   --display: "Instrument Serif", "Iowan Old Style", Georgia, serif;
   --body: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
-  /* the amp itself keeps one look in both themes */
-  --tolex: #3a2417; --tolex-2: #2c1b11; --cloth-a: #c9ad84; --cloth-b: #b0916a;
-  --panel: #e3ddd0; --panel-ink: #1b1a17; --knob: #121212; --knob-cap: #2a2a2a; --lamp: #e0a33a;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -37,11 +37,14 @@
   --accent: #d98a3d; --accent-ink: #eba564; --beam: rgba(255, 200, 130, .09); color-scheme: dark;
 }
 * { box-sizing: border-box; }
+html, body { margin: 0; overflow-x: hidden; }
 body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.6; }
+img { max-width: 100%; height: auto; }
+a { color: var(--accent-ink); }
 .wrap { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 
 /* ---------- hero ---------- */
-.hero { position: relative; overflow: hidden; margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: calc(env(safe-area-inset-top, 0px) + 3.5rem); padding-bottom: 3rem; background: linear-gradient(180deg, var(--bg-2), var(--bg)); }
+.hero { position: relative; overflow: hidden; margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: calc(env(safe-area-inset-top, 0px) + 3.2rem); padding-bottom: 2.5rem; background: linear-gradient(180deg, var(--bg-2), var(--bg)); }
 .beams { position: absolute; inset: -20% -10% 0 -10%; pointer-events: none;
   background:
     linear-gradient(105deg, transparent 18%, var(--beam) 22%, transparent 27%),
@@ -52,52 +55,38 @@ body { background: var(--bg); color: var(--fg); font-family: var(--body); font-s
 @media (prefers-reduced-motion: reduce) { .beams { animation: none; } }
 .hero-top { position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem 2rem; }
 .eyebrow { font-family: var(--mono); font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-h1 { font-family: var(--display); font-weight: 400; font-style: italic; font-size: clamp(4rem, 13vw, 9rem); line-height: .9; margin: .2rem 0 0; letter-spacing: -.01em; }
-.lede { max-width: 34rem; font-size: 1.15rem; margin: 1rem 0 0; color: var(--fg); text-wrap: balance; }
-.soon { display: inline-flex; align-items: center; gap: .55rem; font-family: var(--mono); font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; padding: .5rem .85rem; border: 1px solid var(--accent); color: var(--accent-ink); border-radius: 999px; white-space: nowrap; }
-.soon i { width: .55rem; height: .55rem; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 0 var(--accent); animation: pulse 2.4s infinite; }
-@keyframes pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 60%, transparent); } 70% { box-shadow: 0 0 0 .5rem transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
-@media (prefers-reduced-motion: reduce) { .soon i { animation: none; } }
+h1 { font-family: var(--display); font-weight: 400; font-style: italic; font-size: clamp(4rem, 12vw, 8.5rem); line-height: .9; margin: .2rem 0 0; letter-spacing: -.01em; }
+.lede { max-width: 38rem; font-size: 1.15rem; margin: 1rem 0 0; color: var(--fg); text-wrap: balance; }
+.ver { display: inline-flex; align-items: center; gap: .55rem; font-family: var(--mono); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; padding: .45rem .85rem; border: 1px solid var(--accent); color: var(--accent-ink); border-radius: 999px; white-space: nowrap; }
+.ver i { width: .5rem; height: .5rem; border-radius: 50%; background: var(--accent); }
+.cta-row { position: relative; display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.8rem; }
+.cta { display: inline-flex; align-items: center; font-family: var(--body); font-weight: 600; font-size: .92rem; padding: .72rem 1.25rem; border-radius: 999px; text-decoration: none; border: 1px solid var(--rule); color: var(--fg); background: color-mix(in srgb, var(--bg) 75%, transparent); transition: border-color .15s, background .15s; }
+.cta:hover { border-color: var(--accent); }
+.cta.primary { background: var(--accent); border-color: var(--accent); color: #fff8ef; }
+.cta.primary:hover { filter: brightness(1.06); }
+.install-note { position: relative; margin: .9rem 0 0; font-size: .88rem; color: var(--muted); }
+.install-note code { font-family: var(--mono); font-size: .85em; padding: .1rem .35rem; border-radius: 4px; background: color-mix(in srgb, var(--rule) 45%, transparent); }
 
-/* ---------- the amp ---------- */
-.amp { position: relative; margin-top: 2.5rem; border-radius: 14px; padding: 14px; background:
-  repeating-linear-gradient(45deg, rgba(255,255,255,.025) 0 2px, transparent 2px 5px), linear-gradient(180deg, var(--tolex), var(--tolex-2));
-  box-shadow: 0 30px 60px -30px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.06); }
-.cloth { position: relative; height: clamp(110px, 18vw, 190px); border-radius: 6px; overflow: hidden;
-  background:
-    repeating-linear-gradient(0deg, rgba(0,0,0,.10) 0 1px, transparent 1px 4px),
-    repeating-linear-gradient(90deg, rgba(0,0,0,.10) 0 1px, transparent 1px 4px),
-    linear-gradient(135deg, var(--cloth-a), var(--cloth-b));
-  box-shadow: inset 0 2px 8px rgba(0,0,0,.35); }
-.plate { position: absolute; right: 6%; bottom: 14%; font-family: var(--display); font-style: italic; font-size: clamp(1.6rem, 4vw, 2.6rem); color: #f3ead2; background: var(--tolex-2); padding: .05em .5em .12em; border-radius: 4px; box-shadow: 0 2px 4px rgba(0,0,0,.4); }
-.panel { margin-top: 14px; border-radius: 6px; background: linear-gradient(180deg, #ebe6da, var(--panel)); color: var(--panel-ink); padding: 18px 18px 14px; box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 -1px 0 rgba(0,0,0,.15); }
-.controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(74px, 1fr)); gap: 14px 10px; align-items: start; }
-.ctl { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.ctl label, .ctl .lab { font-family: var(--body); font-weight: 600; font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; }
-.knob { width: 54px; height: 54px; border-radius: 50%; position: relative; cursor: grab; touch-action: none;
-  background: radial-gradient(circle at 35% 30%, #3a3a3a, var(--knob) 62%); box-shadow: 0 3px 5px rgba(0,0,0,.45), inset 0 1px 1px rgba(255,255,255,.15); outline: none; }
-.knob:focus-visible { box-shadow: 0 0 0 3px var(--accent), 0 3px 5px rgba(0,0,0,.45); }
-.knob .ptr { position: absolute; left: 50%; top: 5px; width: 3px; height: 19px; margin-left: -1.5px; border-radius: 2px; background: #f4efe2; transform-origin: 50% 22px; }
-.knob .ptr { transform: rotate(var(--rot, -135deg)); }
-.scale { font-family: var(--mono); font-size: .68rem; color: #5a564c; font-variant-numeric: tabular-nums; }
-.lamp { width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #ffe3a3, var(--lamp) 55%, #8a5a10); box-shadow: 0 0 14px 4px rgba(224,163,58,.55); margin-top: 16px; }
-.out { display: grid; grid-template-columns: repeat(4, auto); gap: 2px; border-radius: 5px; padding: 3px; background: #cfc8b8; }
-.out input { position: absolute; opacity: 0; pointer-events: none; }
-.out label { font-family: var(--mono); font-size: .66rem; letter-spacing: .04em; padding: 5px 7px; border-radius: 3px; cursor: pointer; color: #3d3a33; text-transform: none; font-weight: 500; }
-.out input:checked + label { background: var(--knob); color: #f4efe2; }
-.out input:focus-visible + label { box-shadow: 0 0 0 2px var(--accent); }
-.ctl.output { grid-column: span 2; }
-.readout { margin-top: 14px; padding-top: 12px; border-top: 1px solid #cfc8b8; display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); gap: 4px 18px; font-size: .92rem; color: #2b2924; min-height: 4.8em; }
-.readout b { font-family: var(--display); font-style: italic; font-weight: 400; font-size: 1.45rem; line-height: 1.1; }
-.readout .v { font-family: var(--mono); font-size: .75rem; color: #6a6559; }
-.note { position: relative; margin: .8rem 0 0; font-size: .82rem; color: var(--muted); }
-@media (max-width: 560px) { .readout { grid-template-columns: 1fr; } .ctl.output { grid-column: 1 / -1; } }
-
-/* ---------- reading sections ---------- */
-section { padding-block: 3.5rem 0; }
-h2 { font-family: var(--display); font-weight: 400; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.05; margin: 0 0 1rem; text-wrap: balance; }
-.prose { max-width: 40rem; }
+/* ---------- sections ---------- */
+main > section { padding-block: 3rem 0; }
+main > section > h2 { font-family: var(--display); font-weight: 400; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.05; margin: 0 0 .9rem; text-wrap: balance; }
+.prose { max-width: 44rem; }
 .prose p { margin: 0 0 1rem; }
+#play .lead { max-width: 46rem; color: var(--muted); margin: 0 0 1.4rem; }
+#player { width: 100%; }
+
+/* ---------- samples ---------- */
+.smp-toggle { display: inline-flex; align-items: center; gap: .5rem; font-size: .9rem; color: var(--muted); margin: .25rem 0 1rem; cursor: pointer; }
+ol.smp { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+ol.smp li { display: flex; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--rule); align-items: flex-start; }
+ol.smp li.g { display: block; padding: 1.75rem 0 .5rem; font-family: var(--mono); font-size: .76rem; letter-spacing: .12em; text-transform: uppercase; color: var(--accent-ink); border-bottom: 1px solid var(--rule); }
+ol.smp .n { font-family: var(--mono); font-size: .85rem; color: var(--accent-ink); min-width: 2.2ch; padding-top: .15rem; }
+ol.smp .t { flex: 1; min-width: 0; }
+ol.smp .sname { font-size: .96rem; line-height: 1.45; }
+ol.smp .sk { font-family: var(--mono); font-size: .8rem; color: var(--muted); margin-left: .35rem; }
+ol.smp audio { display: block; width: 100%; margin-top: .55rem; }
+
+/* ---------- ideas & specs ---------- */
 .ideas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 0; border-top: 1px solid var(--rule); margin-top: 1.5rem; }
 .idea { padding: 1.6rem 1.4rem 1.6rem 0; border-bottom: 1px solid var(--rule); min-width: 0; }
 .idea:nth-child(odd) { padding-right: 2rem; }
@@ -105,44 +94,109 @@ h2 { font-family: var(--display); font-weight: 400; font-size: clamp(2rem, 5vw, 
 .idea p { margin: 0 0 .7rem; }
 .idea .src { font-family: var(--mono); font-size: .74rem; color: var(--muted); line-height: 1.5; }
 .idea .src a { color: var(--accent-ink); }
-.specs { display: grid; grid-template-columns: minmax(0, 12rem) minmax(0, 1fr); gap: .7rem 2rem; margin-top: 1rem; max-width: 46rem; }
-.specs dt { font-family: var(--mono); font-size: .76rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding-top: .2rem; }
+.specs { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); gap: .8rem 2rem; margin-top: 1rem; max-width: 52rem; }
+.specs dt { font-family: var(--mono); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-ink); padding-top: .2rem; }
 .specs dd { margin: 0; }
-@media (max-width: 560px) { .specs { grid-template-columns: 1fr; gap: .1rem; } .specs dd { margin-bottom: .8rem; } }
+@media (max-width: 560px) { .specs { grid-template-columns: 1fr; gap: .15rem; } .specs dd { margin-bottom: .9rem; } }
 footer { margin-top: 4rem; padding-block: 2rem 3rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: .9rem; display: flex; flex-wrap: wrap; gap: .5rem 2rem; justify-content: space-between; }
-a { color: var(--accent-ink); }
 </style>
+</head>
+<body>
 
 <header class="hero">
   <div class="beams" aria-hidden="true"></div>
   <div class="wrap">
     <div class="hero-top">
       <div>
-        <div class="eyebrow">Solid-state JFET amplifier · plug-in first, then hardware</div>
+        <div class="eyebrow">Solid-state JFET amplifier · open hardware &amp; plug-in</div>
         <h1>Rickhouse</h1>
         <p class="lede">Named for the barn where bourbon waits out the seasons: an edge-of-breakup amp voiced for the Telecaster, warm as Nashville at low volume, with a sleek Seattle roar when you open it up.</p>
       </div>
-      <span class="soon"><i aria-hidden="true"></i>Coming soon</span>
+      <span class="ver"><i aria-hidden="true"></i>v1.0.0 released</span>
     </div>
 
-    <div class="amp" role="group" aria-label="Rickhouse control panel, sample interface">
-      <div class="cloth" aria-hidden="true"><span class="plate">Rickhouse</span></div>
-      <div class="panel">
-        <div class="controls" id="controls"></div>
-        <div class="readout" aria-live="polite" id="readout"></div>
-      </div>
+    <div class="cta-row">
+      <a class="cta primary" href="#play">Play it in your browser</a>
+      <a class="cta" href="https://github.com/ClayShentrup/rickhouse/releases/latest">Download for Mac or Windows</a>
+      <a class="cta" href="#samples">Listen to samples</a>
+      <a class="cta" href="https://github.com/ClayShentrup/rickhouse">Source &amp; schematics</a>
     </div>
-    <p class="note">Sample interface. Drag, scroll or use the arrow keys on a knob to see what it's for. No sound yet.</p>
+    <p class="install-note">Mac: <code>Rickhouse.pkg</code> (Apple Silicon &amp; Intel). Windows: <code>Rickhouse-Setup.exe</code> (64-bit). VST3, AU, CLAP and a standalone app.</p>
   </div>
 </header>
 
 <main class="wrap">
+  <section id="play">
+    <h2>Play it</h2>
+    <p class="lead">This is the amp itself, not a recording of it: the plug-in's circuit simulation compiled to WebAssembly and running in your browser, so every knob does exactly what it does in the plug-in (the test suite holds the two to each other sample for sample). Pick a dry guitar recording and press Play, or choose your own guitar through an audio interface (headphones, please). Drag a knob up or right to turn it up, double-click it to reset; it works from the keyboard too. The settings stay in the address, so a sound can be shared as a link.</p>
+    <div id="player"></div>
+    <noscript><p>The live player needs JavaScript and a browser with Web Audio and WebAssembly. The samples below play anywhere.</p></noscript>
+  </section>
+
+  <section id="samples">
+    <h2>Samples</h2>
+    <div class="prose">
+      <p>One guitar part — the lead from Broken Ladder's <i>the puzzle remains</i> (a Gretsch Duo Jet, recorded straight in) — through Rickhouse at 24 settings on the Mic output. Each sample is named first by what it measurably is on this guitar part with reverb off (under 15% distortion is Clean, 15–32% Edge of breakup, 32–56% Crunch, over 56% Heavy crunch) and then by its knobs. There is no compression after the amp: each file is level-matched to -18 LUFS with only a -1.5 dBFS lookahead peak limiter, so you hear the amp's own dynamics. The Sag sweep (14–17) shares one gain, set by its Sag 0 file, so you hear Sag squeeze the level as well as soften the feel.</p>
+    </div>
+    <label class="smp-toggle"><input type="checkbox" id="cont" checked> play the next one when one ends</label>
+    <ol class="smp">
+<li class="g">Gain from clean to roar</li>
+<li><span class="n">01</span><div class="t"><div class="sname"><b>Clean</b> <span class="sk">gain 3, treble 7, bass 3.3, shade 5, clip 0, sag 3, reverb 0, master 7.5</span></div><audio controls preload="none" src="samples/01%20Clean%20-%20gain%203%2C%20treble%207%2C%20bass%203.3%2C%20shade%205%2C%20clip%200%2C%20sag%203%2C%20reverb%200%2C%20master%207.5.opus"></audio></div></li>
+<li><span class="n">02</span><div class="t"><div class="sname"><b>Clean, Clean with Spring</b> <span class="sk">gain 5, treble 7, bass 3.9, shade 3, clip 0, sag 0, reverb 5, master 7.2</span></div><audio controls preload="none" src="samples/02%20Clean%2C%20Clean%20with%20Spring%20-%20gain%205%2C%20treble%207%2C%20bass%203.9%2C%20shade%203%2C%20clip%200%2C%20sag%200%2C%20reverb%205%2C%20master%207.2.opus"></audio></div></li>
+<li><span class="n">03</span><div class="t"><div class="sname"><b>Edge of breakup</b> <span class="sk">gain 6, treble 7, bass 3.3, shade 5, clip 0, sag 3, reverb 0, master 6.2</span></div><audio controls preload="none" src="samples/03%20Edge%20of%20breakup%20-%20gain%206%2C%20treble%207%2C%20bass%203.3%2C%20shade%205%2C%20clip%200%2C%20sag%203%2C%20reverb%200%2C%20master%206.2.opus"></audio></div></li>
+<li><span class="n">04</span><div class="t"><div class="sname"><b>Crunch, the default</b> <span class="sk">gain 8, treble 7, bass 3.3, shade 5, clip 0, sag 3, reverb 0, master 5.3</span></div><audio controls preload="none" src="samples/04%20Crunch%2C%20the%20default%20-%20gain%208%2C%20treble%207%2C%20bass%203.3%2C%20shade%205%2C%20clip%200%2C%20sag%203%2C%20reverb%200%2C%20master%205.3.opus"></audio></div></li>
+<li><span class="n">05</span><div class="t"><div class="sname"><b>Crunch</b> <span class="sk">gain 9, treble 7, bass 3.3, shade 5, clip 0, sag 3, reverb 0, master 5</span></div><audio controls preload="none" src="samples/05%20Crunch%20-%20gain%209%2C%20treble%207%2C%20bass%203.3%2C%20shade%205%2C%20clip%200%2C%20sag%203%2C%20reverb%200%2C%20master%205.opus"></audio></div></li>
+<li><span class="n">06</span><div class="t"><div class="sname"><b>Crunch</b> <span class="sk">gain 10, treble 7, bass 3.3, shade 5, clip 0, sag 3, reverb 0, master 4.5</span></div><audio controls preload="none" src="samples/06%20Crunch%20-%20gain%2010%2C%20treble%207%2C%20bass%203.3%2C%20shade%205%2C%20clip%200%2C%20sag%203%2C%20reverb%200%2C%20master%204.5.opus"></audio></div></li>
+<li class="g">Shade from 0 to 10 (taming hard picks at the edge)</li>
+<li><span class="n">07</span><div class="t"><div class="sname"><b>Crunch, shade 0</b> <span class="sk">gain 8, treble 7, bass 3.3, shade 0, clip 0, sag 3, reverb 0, master 5.3</span></div><audio controls preload="none" src="samples/07%20Crunch%2C%20shade%200%20-%20gain%208%2C%20treble%207%2C%20bass%203.3%2C%20shade%200%2C%20clip%200%2C%20sag%203%2C%20reverb%200%2C%20master%205.3.opus"></audio></div></li>
+<li><span class="n">08</span><div class="t"><div class="sname"><b>Crunch, shade 5</b> <span class="sk">gain 8, treble 7, bass 3.3, shade 5, clip 0, sag 3, reverb 0, master 5.3</span></div><audio controls preload="none" src="samples/08%20Crunch%2C%20shade%205%20-%20gain%208%2C%20treble%207%2C%20bass%203.3%2C%20shade%205%2C%20clip%200%2C%20sag%203%2C%20reverb%200%2C%20master%205.3.opus"></audio></div></li>
+<li><span class="n">09</span><div class="t"><div class="sname"><b>Edge of breakup, shade 10</b> <span class="sk">gain 8, treble 7, bass 3.3, shade 10, clip 0, sag 3, reverb 0, master 5.3</span></div><audio controls preload="none" src="samples/09%20Edge%20of%20breakup%2C%20shade%2010%20-%20gain%208%2C%20treble%207%2C%20bass%203.3%2C%20shade%2010%2C%20clip%200%2C%20sag%203%2C%20reverb%200%2C%20master%205.3.opus"></audio></div></li>
+<li class="g">Clip from 0 to 11 (soft JFET squash to asymmetric LED clipping)</li>
+<li><span class="n">10</span><div class="t"><div class="sname"><b>Crunch, clip 0</b> <span class="sk">gain 9.25, treble 7.7, bass 1.9, shade 4, clip 0, sag 0, reverb 0, master 4.3</span></div><audio controls preload="none" src="samples/10%20Crunch%2C%20clip%200%20-%20gain%209.25%2C%20treble%207.7%2C%20bass%201.9%2C%20shade%204%2C%20clip%200%2C%20sag%200%2C%20reverb%200%2C%20master%204.3.opus"></audio></div></li>
+<li><span class="n">11</span><div class="t"><div class="sname"><b>Crunch, clip 4 (Tight Crunch)</b> <span class="sk">gain 9.25, treble 7.7, bass 1.9, shade 4, clip 4, sag 0, reverb 0, master 4.3</span></div><audio controls preload="none" src="samples/11%20Crunch%2C%20clip%204%20%28Tight%20Crunch%29%20-%20gain%209.25%2C%20treble%207.7%2C%20bass%201.9%2C%20shade%204%2C%20clip%204%2C%20sag%200%2C%20reverb%200%2C%20master%204.3.opus"></audio></div></li>
+<li><span class="n">12</span><div class="t"><div class="sname"><b>Crunch, clip 8</b> <span class="sk">gain 9.25, treble 7.7, bass 1.9, shade 4, clip 8, sag 0, reverb 0, master 4.3</span></div><audio controls preload="none" src="samples/12%20Crunch%2C%20clip%208%20-%20gain%209.25%2C%20treble%207.7%2C%20bass%201.9%2C%20shade%204%2C%20clip%208%2C%20sag%200%2C%20reverb%200%2C%20master%204.3.opus"></audio></div></li>
+<li><span class="n">13</span><div class="t"><div class="sname"><b>Crunch, clip 11</b> <span class="sk">gain 9.25, treble 7.7, bass 1.9, shade 4, clip 11, sag 0, reverb 0, master 4.3</span></div><audio controls preload="none" src="samples/13%20Crunch%2C%20clip%2011%20-%20gain%209.25%2C%20treble%207.7%2C%20bass%201.9%2C%20shade%204%2C%20clip%2011%2C%20sag%200%2C%20reverb%200%2C%20master%204.3.opus"></audio></div></li>
+<li class="g">Sag from 0 to 10 (power section pushed, shared gain)</li>
+<li><span class="n">14</span><div class="t"><div class="sname"><b>Heavy crunch, sag 0</b> <span class="sk">gain 8.5, treble 5.6, bass 7, shade 2, clip 0, sag 0, reverb 0, master 9.5</span></div><audio controls preload="none" src="samples/14%20Heavy%20crunch%2C%20sag%200%20-%20gain%208.5%2C%20treble%205.6%2C%20bass%207%2C%20shade%202%2C%20clip%200%2C%20sag%200%2C%20reverb%200%2C%20master%209.5.opus"></audio></div></li>
+<li><span class="n">15</span><div class="t"><div class="sname"><b>Heavy crunch, sag 3</b> <span class="sk">gain 8.5, treble 5.6, bass 7, shade 2, clip 0, sag 3, reverb 0, master 9.5 (-0.6 LU)</span></div><audio controls preload="none" src="samples/15%20Heavy%20crunch%2C%20sag%203%20-%20gain%208.5%2C%20treble%205.6%2C%20bass%207%2C%20shade%202%2C%20clip%200%2C%20sag%203%2C%20reverb%200%2C%20master%209.5.opus"></audio></div></li>
+<li><span class="n">16</span><div class="t"><div class="sname"><b>Heavy crunch, sag 6</b> <span class="sk">gain 8.5, treble 5.6, bass 7, shade 2, clip 0, sag 6, reverb 0, master 9.5 (-1.3 LU)</span></div><audio controls preload="none" src="samples/16%20Heavy%20crunch%2C%20sag%206%20-%20gain%208.5%2C%20treble%205.6%2C%20bass%207%2C%20shade%202%2C%20clip%200%2C%20sag%206%2C%20reverb%200%2C%20master%209.5.opus"></audio></div></li>
+<li><span class="n">17</span><div class="t"><div class="sname"><b>Heavy crunch, sag 10</b> <span class="sk">gain 8.5, treble 5.6, bass 7, shade 2, clip 0, sag 10, reverb 0, master 9.5 (-2.3 LU)</span></div><audio controls preload="none" src="samples/17%20Heavy%20crunch%2C%20sag%2010%20-%20gain%208.5%2C%20treble%205.6%2C%20bass%207%2C%20shade%202%2C%20clip%200%2C%20sag%2010%2C%20reverb%200%2C%20master%209.5.opus"></audio></div></li>
+<li class="g">Spring reverb (dry to surf drip)</li>
+<li><span class="n">18</span><div class="t"><div class="sname"><b>Clean, dry</b> <span class="sk">gain 5, treble 7, bass 3.9, shade 3, clip 0, sag 0, reverb 0, master 7.2</span></div><audio controls preload="none" src="samples/18%20Clean%2C%20dry%20-%20gain%205%2C%20treble%207%2C%20bass%203.9%2C%20shade%203%2C%20clip%200%2C%20sag%200%2C%20reverb%200%2C%20master%207.2.opus"></audio></div></li>
+<li><span class="n">19</span><div class="t"><div class="sname"><b>Clean, spring 4</b> <span class="sk">gain 5, treble 7, bass 3.9, shade 3, clip 0, sag 0, reverb 4, master 7.2</span></div><audio controls preload="none" src="samples/19%20Clean%2C%20spring%204%20-%20gain%205%2C%20treble%207%2C%20bass%203.9%2C%20shade%203%2C%20clip%200%2C%20sag%200%2C%20reverb%204%2C%20master%207.2.opus"></audio></div></li>
+<li><span class="n">20</span><div class="t"><div class="sname"><b>Clean, spring 8</b> <span class="sk">gain 5, treble 7, bass 3.9, shade 3, clip 0, sag 0, reverb 8, master 7.2</span></div><audio controls preload="none" src="samples/20%20Clean%2C%20spring%208%20-%20gain%205%2C%20treble%207%2C%20bass%203.9%2C%20shade%203%2C%20clip%200%2C%20sag%200%2C%20reverb%208%2C%20master%207.2.opus"></audio></div></li>
+<li class="g">More presets and the tone stack&#x27;s range</li>
+<li><span class="n">21</span><div class="t"><div class="sname"><b>Clean, Dark Clean</b> <span class="sk">gain 3.75, treble 1.8, bass 7, shade 8, clip 0, sag 2, reverb 2, master 8.7</span></div><audio controls preload="none" src="samples/21%20Clean%2C%20Dark%20Clean%20-%20gain%203.75%2C%20treble%201.8%2C%20bass%207%2C%20shade%208%2C%20clip%200%2C%20sag%202%2C%20reverb%202%2C%20master%208.7.opus"></audio></div></li>
+<li><span class="n">22</span><div class="t"><div class="sname"><b>Edge of breakup, bright</b> <span class="sk">gain 6.5, treble 9.5, bass 1.5, shade 0, clip 0, sag 0, reverb 2, master 6.5</span></div><audio controls preload="none" src="samples/22%20Edge%20of%20breakup%2C%20bright%20-%20gain%206.5%2C%20treble%209.5%2C%20bass%201.5%2C%20shade%200%2C%20clip%200%2C%20sag%200%2C%20reverb%202%2C%20master%206.5.opus"></audio></div></li>
+<li><span class="n">23</span><div class="t"><div class="sname"><b>Crunch, Compressed Crunch</b> <span class="sk">gain 9.5, treble 6.3, bass 3.9, shade 7, clip 9, sag 5, reverb 2.5, master 4.5</span></div><audio controls preload="none" src="samples/23%20Crunch%2C%20Compressed%20Crunch%20-%20gain%209.5%2C%20treble%206.3%2C%20bass%203.9%2C%20shade%207%2C%20clip%209%2C%20sag%205%2C%20reverb%202.5%2C%20master%204.5.opus"></audio></div></li>
+<li><span class="n">24</span><div class="t"><div class="sname"><b>Crunch, Sagging Crunch</b> <span class="sk">gain 8.5, treble 5.6, bass 7, shade 2, clip 0, sag 10, reverb 0, master 5.9</span></div><audio controls preload="none" src="samples/24%20Crunch%2C%20Sagging%20Crunch%20-%20gain%208.5%2C%20treble%205.6%2C%20bass%207%2C%20shade%202%2C%20clip%200%2C%20sag%2010%2C%20reverb%200%2C%20master%205.9.opus"></audio></div></li>
+    </ol>
+  </section>
+
+  <section id="knobs">
+    <h2>The knobs</h2>
+    <dl class="specs">
+      <dt>Gain</dt><dd>How hard the JFET stages are driven. Low, it stays clean however you pick; around 6–8 it's clean when you play lightly and gritty when you dig in; at the top, it roars.</dd>
+      <dt>Treble</dt><dd>The top of the passive two-knob tone stack, kept plain on purpose.</dd>
+      <dt>Bass</dt><dd>The bottom of the tone stack, sitting ahead of the clipping so turning it up also thickens the breakup.</dd>
+      <dt>Shade</dt><dd>Dims the 2–5 kHz glare only when you pick hard, through a JFET voltage-controlled attenuator, and lets go as the note settles. Light playing keeps its shine. 0 = untouched.</dd>
+      <dt>Clip</dt><dd>A 12-position switch (0–11). Character, not amount: it holds the distortion level and hands it from soft JFET squash to asymmetric LED clipping.</dd>
+      <dt>Sag</dt><dd>The power supply gives way under loud playing, like a tired rectifier: more squash, more sponge, longer notes, and never swells back. Most audible with Master up around 7 or higher.</dd>
+      <dt>Reverb</dt><dd>A modelled three-spring tank, driven and picked up by the amp's own stages, from a hint of room to full surf drip. 0 = dry.</dd>
+      <dt>Master</dt><dd>How hard the class AB power section and speaker are pushed, and overall loudness.</dd>
+      <dt>Output</dt><dd><b>Mic</b> is a close microphone on the speaker (the default). <b>Line</b> is the amp at the speaker terminals with the speaker's electrical load still in the circuit, for your own cabinet impulse responses. Both are matched in loudness; neither changes the amp.</dd>
+    </dl>
+    <div class="prose" style="margin-top: 1.2rem;">
+      <p>Six factory presets are included in both the plug-in and the browser player: <i>Edge of Breakup</i> (default), <i>Clean with Spring</i>, <i>Tight Crunch</i>, <i>Compressed Crunch</i>, <i>Sagging Crunch</i>, and <i>Dark Clean</i>.</p>
+    </div>
+  </section>
+
   <section>
     <h2>Why Rickhouse</h2>
     <div class="prose">
       <p>A rickhouse is the warehouse where Kentucky bourbon ages. The name comes from the rick, the wooden frame the barrels rest on, stacked several high in buildings three, five or even seven stories tall.</p>
       <p>Every barrel holds the same spirit, but where it sits changes what comes out. Up high, the heat speeds the aging; down low it goes slowly. That's the amp's idea too: one circuit, and how hard you play it decides whether it comes out sweet and clean or dark and heavy.</p>
-      <p class="src" style="font-family: var(--mono); font-size: .74rem; color: var(--muted);">Sources: <a href="https://spiritsanddistilling.com/dictionary/id/acref-9780199311132-e-653/">The Oxford Companion to Spirits &amp; Cocktails</a>, <a href="https://kybourbon.com/home/glossary/">Kentucky Distillers' Association glossary</a>, <a href="https://whiskyadvocate.com/rackhouse-rickhouse">Whisky Advocate</a>.</p>
+      <p style="font-family: var(--mono); font-size: .74rem; color: var(--muted);">Sources: <a href="https://spiritsanddistilling.com/dictionary/id/acref-9780199311132-e-653/">The Oxford Companion to Spirits &amp; Cocktails</a>, <a href="https://kybourbon.com/home/glossary/">Kentucky Distillers' Association glossary</a>, <a href="https://whiskyadvocate.com/rackhouse-rickhouse">Whisky Advocate</a>.</p>
     </div>
   </section>
 
@@ -184,103 +238,35 @@ a { color: var(--accent-ink); }
   <section>
     <h2>How it's built</h2>
     <dl class="specs">
-      <dt>Circuit</dt><dd>Ordinary parts: J201 JFET stages, LEDs and op-amps in the preamp, and a class AB power section. No valves and no class D.</dd>
-      <dt>The plug-in</dt><dd>A simulation of exactly that netlist, checked against SPICE, so the hardware will sound like the plug-in.</dd>
-      <dt>Clip</dt><dd>A character knob, as on its siblings: it holds the amount of distortion and moves it from soft JFET squash to LED clipping.</dd>
-      <dt>Sag</dt><dd>A supply that gives way when you dig in and recovers as you ease off. It never swells back.</dd>
-      <dt>Output</dt><dd>Line, Cab, Mic or SM57. Line feeds your own impulse responses; Mic is the classic close-miked sound.</dd>
-      <dt>Family</dt><dd>A sibling of Hanwell, the UH-20 and Rindu, and tested with the same suite.</dd>
+      <dt>Circuit</dt><dd>Ordinary parts: J201 JFET stages, LEDs and op-amps in the preamp, and a class AB power section (J201 long-tailed pair into an LM3886) with solid-state speaker protection. No valves and no class D.</dd>
+      <dt>The plug-in</dt><dd>A sample-by-sample simulation of that netlist, checked against ngspice so the hardware matches the plug-in and browser player.</dd>
+      <dt>Family</dt><dd>A sibling of <a href="https://clayshentrup.github.io/hanwell/">Hanwell</a>, the <a href="https://clayshentrup.github.io/unterholz-uh20/">UH-20</a> and <a href="https://clayshentrup.github.io/rindu/">Rindu</a>, built on <a href="https://github.com/ClayShentrup/rootstock">Rootstock</a> and tested with the same suite.</dd>
     </dl>
   </section>
 
   <footer>
-    <span>Rickhouse is in design. The plug-in comes first.</span>
-    <span>Open source, like its siblings.</span>
+    <span>Rickhouse v1.0.0 · <a href="https://github.com/ClayShentrup/rickhouse/releases/latest">Download</a> · <a href="https://github.com/ClayShentrup/rickhouse">Source</a></span>
+    <span>Open source (AGPL-3.0-or-later), like its siblings.</span>
   </footer>
 </main>
 
-<script>
-(() => {
-  const knobs = [
-    { id: "gain", name: "Gain", v: 8, d: "The first JFET stages' drive. Mostly clean up to about 6, the edge of breakup from there to a little past 8, crunch above." },
-    { id: "treble", name: "Treble", v: 7, d: "A simple passive two-knob stack, kept plain on purpose." },
-    { id: "bass", name: "Bass", v: 3.3, d: "Bass ahead of the clipping, so turning it up also thickens the breakup." },
-    { id: "shade", name: "Shade", v: 5, d: "How much hard picks are shaded. It dims the 2–5 kHz glare only while you dig in. At 0 the Tele's bite is untouched." },
-    { id: "clip", name: "Clip", v: 0, max: 11, step: 1, d: "Character, not amount: it holds the distortion level and hands it from soft JFET squash to asymmetric LED clipping." },
-    { id: "sag", name: "Sag", v: 3, d: "How much the supply gives way when you dig in: a softer, longer note with the pick standing out." },
-    { id: "master", name: "Master", v: 5.3, d: "How hard the class AB power section works. Up high it adds its own compression and bloom." },
-    { id: "reverb", name: "Reverb", v: 0, d: "A modelled three-spring tank, from a hint of room to full surf drip." }
-  ];
-  const outputs = [
-    { id: "line", name: "Line", d: "The bare amp at the speaker terminals, for your own cabinet impulse responses. The speaker's load stays in the circuit." },
-    { id: "cab", name: "Cab", d: "The cabinet as heard standing in front of it, without a close mic's colour." },
-    { id: "mic", name: "Mic", d: "The classic close-miked sound. The default." },
-    { id: "sm57", name: "SM57", d: "The cabinet with a modelled SM57 an inch from the cone, labelled as exactly that." }
-  ];
-  const wrap = document.getElementById("controls");
-  const readout = document.getElementById("readout");
-  const show = (name, value, desc) => {
-    readout.innerHTML = "";
-    const left = document.createElement("div");
-    const b = document.createElement("b"); b.textContent = name;
-    const v = document.createElement("div"); v.className = "v"; v.textContent = value;
-    left.append(b, v);
-    const p = document.createElement("div"); p.textContent = desc;
-    readout.append(left, p);
-  };
-  knobs.forEach(k => {
-    const c = document.createElement("div"); c.className = "ctl";
-    const knob = document.createElement("div");
-    knob.className = "knob"; knob.tabIndex = 0; knob.id = "k-" + k.id;
-    knob.setAttribute("role", "slider"); knob.setAttribute("aria-label", k.name);
-    knob.setAttribute("aria-valuemin", "0"); knob.setAttribute("aria-valuemax", String(k.max || 10));
-    const ptr = document.createElement("span"); ptr.className = "ptr"; knob.append(ptr);
-    const lab = document.createElement("span"); lab.className = "lab"; lab.textContent = k.name;
-    const sc = document.createElement("span"); sc.className = "scale";
-    c.append(knob, lab, sc); wrap.append(c);
-    const txt = () => k.v.toFixed(k.step ? 0 : 1);
-    const set = (v, announce) => {
-      const top = k.max || 10, st = k.step || 0.1;
-      k.v = Math.round(Math.round(Math.max(0, Math.min(top, v)) / st) * st * 10) / 10;
-      knob.style.setProperty("--rot", (-135 + k.v * 270 / top) + "deg");
-      knob.setAttribute("aria-valuenow", txt());
-      sc.textContent = txt();
-      if (announce) show(k.name, txt() + " / " + top, k.d);
-    };
-    set(k.v, false);
-    let y0 = 0, v0 = 0, dragging = false;
-    knob.addEventListener("pointerdown", e => { dragging = true; y0 = e.clientY; v0 = k.v; knob.setPointerCapture(e.pointerId); knob.style.cursor = "grabbing"; set(k.v, true); });
-    knob.addEventListener("pointermove", e => { if (dragging) set(v0 + (y0 - e.clientY) / 18, true); });
-    const end = () => { dragging = false; knob.style.cursor = ""; };
-    knob.addEventListener("pointerup", end); knob.addEventListener("pointercancel", end);
-    knob.addEventListener("wheel", e => { e.preventDefault(); set(k.v - Math.sign(e.deltaY) * (k.step || 0.2), true); }, { passive: false });
-    knob.addEventListener("keydown", e => {
-      const step = e.shiftKey ? 1 : k.step || 0.2;
-      if (e.key === "ArrowUp" || e.key === "ArrowRight") { e.preventDefault(); set(k.v + step, true); }
-      if (e.key === "ArrowDown" || e.key === "ArrowLeft") { e.preventDefault(); set(k.v - step, true); }
-      if (e.key === "Home") { e.preventDefault(); set(0, true); }
-      if (e.key === "End") { e.preventDefault(); set(k.max || 10, true); }
-    });
-    knob.addEventListener("focus", () => show(k.name, txt() + " / " + (k.max || 10), k.d));
-  });
-  // output selector
-  const oc = document.createElement("div"); oc.className = "ctl output";
-  const og = document.createElement("div"); og.className = "out"; og.setAttribute("role", "radiogroup"); og.setAttribute("aria-label", "Output");
-  outputs.forEach((o, i) => {
-    const inp = document.createElement("input"); inp.type = "radio"; inp.name = "output"; inp.id = "out-" + o.id; inp.checked = o.id === "mic";
-    const l = document.createElement("label"); l.htmlFor = inp.id; l.textContent = o.name;
-    inp.addEventListener("change", () => show("Output: " + o.name, "position " + (i + 1) + " of 4", o.d));
-    og.append(inp, l);
-  });
-  const ol = document.createElement("span"); ol.className = "lab"; ol.textContent = "Output";
-  oc.append(og, ol); wrap.append(oc);
-  // pilot lamp
-  const lc = document.createElement("div"); lc.className = "ctl";
-  const lamp = document.createElement("div"); lamp.className = "lamp"; lamp.setAttribute("aria-hidden", "true");
-  const ll = document.createElement("span"); ll.className = "lab"; ll.textContent = "On";
-  lc.append(lamp, ll); wrap.append(lc);
-  show("Gain", knobs[0].v.toFixed(1) + " / 10", knobs[0].d);
-})();
+<script type="module">
+// the player (docs/play/player, shared by every amp; this amp's knobs, presets and look in docs/play/amp.js). The engine
+// and the recordings download only when the player scrolls into view (after the page has loaded) or on the first Play.
+import { amp } from './play/amp.js';
+import { mountPlayer } from './play/player/player.js';
+const el = document.getElementById('player');
+mountPlayer(el, amp, { base: 'play/', lazy: true, anchor: 'play' }).then(p => {
+  if (/^#play&/.test(location.hash)) document.getElementById('play').scrollIntoView();
+  const watch = () => { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { p.warm(); io.disconnect(); } }, { threshold: 0.2 }); io.observe(el); };
+  if (document.readyState === 'complete') watch(); else addEventListener('load', watch, { once: true });
+}).catch(e => { const m = document.createElement('p'); m.textContent = 'The player could not start: ' + (e && e.message || e); el.append(m); });
 </script>
-
+<script>
+// one sound at a time: a sample pauses the others and the player
+document.addEventListener('play', e => { if (window.ampPlayer && window.ampPlayer.state.playing) window.ampPlayer.pause(); }, true);
+document.addEventListener('play', e => { document.querySelectorAll('audio').forEach(a => { if (a !== e.target) a.pause(); }); }, true);
+document.addEventListener('ended', e => { const all = [...document.querySelectorAll('audio')]; const i = all.indexOf(e.target); if (i >= 0 && i + 1 < all.length && document.getElementById('cont') && document.getElementById('cont').checked) all[i + 1].play(); }, true);
+</script>
+</body>
 </html>

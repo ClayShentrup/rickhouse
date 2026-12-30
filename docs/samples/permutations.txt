@@ -1,0 +1,24 @@
+01 Clean - gain 3, treble 7, bass 3.3, shade 5, clip 0, sag 3, reverb 0, master 7.5|gain=3 treble=7 bass=3.3 shade=5 clip=0 sag=3 reverb=0 master=7.5
+02 Clean, Clean with Spring - gain 5, treble 7, bass 3.9, shade 3, clip 0, sag 0, reverb 5, master 7.2|gain=5 treble=7 bass=3.9 shade=3 clip=0 sag=0 reverb=5 master=7.2
+03 Edge of breakup - gain 6, treble 7, bass 3.3, shade 5, clip 0, sag 3, reverb 0, master 6.2|gain=6 treble=7 bass=3.3 shade=5 clip=0 sag=3 reverb=0 master=6.2
+04 Crunch, the default - gain 8, treble 7, bass 3.3, shade 5, clip 0, sag 3, reverb 0, master 5.3|gain=8 treble=7 bass=3.3 shade=5 clip=0 sag=3 reverb=0 master=5.3
+05 Crunch - gain 9, treble 7, bass 3.3, shade 5, clip 0, sag 3, reverb 0, master 5|gain=9 treble=7 bass=3.3 shade=5 clip=0 sag=3 reverb=0 master=5
+06 Crunch - gain 10, treble 7, bass 3.3, shade 5, clip 0, sag 3, reverb 0, master 4.5|gain=10 treble=7 bass=3.3 shade=5 clip=0 sag=3 reverb=0 master=4.5
+07 Crunch, shade 0 - gain 8, treble 7, bass 3.3, shade 0, clip 0, sag 3, reverb 0, master 5.3|gain=8 treble=7 bass=3.3 shade=0 clip=0 sag=3 reverb=0 master=5.3
+08 Crunch, shade 5 - gain 8, treble 7, bass 3.3, shade 5, clip 0, sag 3, reverb 0, master 5.3|gain=8 treble=7 bass=3.3 shade=5 clip=0 sag=3 reverb=0 master=5.3
+09 Edge of breakup, shade 10 - gain 8, treble 7, bass 3.3, shade 10, clip 0, sag 3, reverb 0, master 5.3|gain=8 treble=7 bass=3.3 shade=10 clip=0 sag=3 reverb=0 master=5.3
+10 Crunch, clip 0 - gain 9.25, treble 7.7, bass 1.9, shade 4, clip 0, sag 0, reverb 0, master 4.3|gain=9.25 treble=7.7 bass=1.9 shade=4 clip=0 sag=0 reverb=0 master=4.3
+11 Crunch, clip 4 (Tight Crunch) - gain 9.25, treble 7.7, bass 1.9, shade 4, clip 4, sag 0, reverb 0, master 4.3|gain=9.25 treble=7.7 bass=1.9 shade=4 clip=4 sag=0 reverb=0 master=4.3
+12 Crunch, clip 8 - gain 9.25, treble 7.7, bass 1.9, shade 4, clip 8, sag 0, reverb 0, master 4.3|gain=9.25 treble=7.7 bass=1.9 shade=4 clip=8 sag=0 reverb=0 master=4.3
+13 Crunch, clip 11 - gain 9.25, treble 7.7, bass 1.9, shade 4, clip 11, sag 0, reverb 0, master 4.3|gain=9.25 treble=7.7 bass=1.9 shade=4 clip=11 sag=0 reverb=0 master=4.3
+14 Heavy crunch, sag 0 - gain 8.5, treble 5.6, bass 7, shade 2, clip 0, sag 0, reverb 0, master 9.5|gain=8.5 treble=5.6 bass=7 shade=2 clip=0 sag=0 reverb=0 master=9.5|group=sag
+15 Heavy crunch, sag 3 - gain 8.5, treble 5.6, bass 7, shade 2, clip 0, sag 3, reverb 0, master 9.5|gain=8.5 treble=5.6 bass=7 shade=2 clip=0 sag=3 reverb=0 master=9.5|group=sag
+16 Heavy crunch, sag 6 - gain 8.5, treble 5.6, bass 7, shade 2, clip 0, sag 6, reverb 0, master 9.5|gain=8.5 treble=5.6 bass=7 shade=2 clip=0 sag=6 reverb=0 master=9.5|group=sag
+17 Heavy crunch, sag 10 - gain 8.5, treble 5.6, bass 7, shade 2, clip 0, sag 10, reverb 0, master 9.5|gain=8.5 treble=5.6 bass=7 shade=2 clip=0 sag=10 reverb=0 master=9.5|group=sag
+18 Clean, dry - gain 5, treble 7, bass 3.9, shade 3, clip 0, sag 0, reverb 0, master 7.2|gain=5 treble=7 bass=3.9 shade=3 clip=0 sag=0 reverb=0 master=7.2
+19 Clean, spring 4 - gain 5, treble 7, bass 3.9, shade 3, clip 0, sag 0, reverb 4, master 7.2|gain=5 treble=7 bass=3.9 shade=3 clip=0 sag=0 reverb=4 master=7.2
+20 Clean, spring 8 - gain 5, treble 7, bass 3.9, shade 3, clip 0, sag 0, reverb 8, master 7.2|gain=5 treble=7 bass=3.9 shade=3 clip=0 sag=0 reverb=8 master=7.2
+21 Clean, Dark Clean - gain 3.75, treble 1.8, bass 7, shade 8, clip 0, sag 2, reverb 2, master 8.7|gain=3.75 treble=1.8 bass=7 shade=8 clip=0 sag=2 reverb=2 master=8.7
+22 Edge of breakup, bright - gain 6.5, treble 9.5, bass 1.5, shade 0, clip 0, sag 0, reverb 2, master 6.5|gain=6.5 treble=9.5 bass=1.5 shade=0 clip=0 sag=0 reverb=2 master=6.5
+23 Crunch, Compressed Crunch - gain 9.5, treble 6.3, bass 3.9, shade 7, clip 9, sag 5, reverb 2.5, master 4.5|gain=9.5 treble=6.3 bass=3.9 shade=7 clip=9 sag=5 reverb=2.5 master=4.5
+24 Crunch, Sagging Crunch - gain 8.5, treble 5.6, bass 7, shade 2, clip 0, sag 10, reverb 0, master 5.9|gain=8.5 treble=5.6 bass=7 shade=2 clip=0 sag=10 reverb=0 master=5.9
