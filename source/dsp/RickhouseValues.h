@@ -3,7 +3,7 @@
 #pragma once
 
 namespace rickhouse::values {
-inline constexpr const char* kNetlist = "f7a0c872be01";   // netlist.src_hash()
+inline constexpr const char* kNetlist = "cffa469546db";   // netlist.src_hash()
 
 // the deck's own names (ohms, farads, henries, volts, amperes)
 inline constexpr double VJ = 22.0;   // vj 0
