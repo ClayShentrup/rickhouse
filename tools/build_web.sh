@@ -7,6 +7,7 @@
 # Flags: -O3 and no contraction, like the native Release build; no -ffast-math, no threads (neither has them).
 # SPDX-License-Identifier: AGPL-3.0-or-later
 set -eu
+export LC_ALL=C
 cd "$(dirname "$0")/.."
 SOURCES="$(ls source/dsp/*.h extern/rootstock/include/rootstock/dsp.h extern/rootstock/include/rootstock/dsp/*.h | tr "\n" " ")web/rickhouse_web.cpp tools/build_web.sh"
 FLAGS="-std=c++20 -O3 -ffp-contract=off -fno-exceptions -fno-rtti --no-entry -sSTANDALONE_WASM -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=33554432 -sSTACK_SIZE=1048576"
