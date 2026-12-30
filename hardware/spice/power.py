@@ -49,7 +49,7 @@ def build(knobs=None, envelope="0 1", mains=1.0, cres=1.0, pa_card=None, beta=No
         if trip and mute: txt = txt.rstrip("\n") + "\n" + MB.netlist(trip)   # the mute by rail level; trip=None: without it
         if switch:
             b = "VISPK po spa 0"; assert txt.count(b) == 1
-            txt = txt.replace(b, "VISPK pox spa 0\n" + D.part_netlist(D.DC_PROTECT, "po", "pox")).replace("* corner speakerswitch=none\n", "")
+            txt = txt.replace(b, "VISPK pox spa 0\n" + D.part_netlist(D.DC_PROTECT, "po", "pox", mains_sense=True)).replace("* corner speakerswitch=none\n", "")
         card = D.PA_CARD
     finally: _restore(keep)
     if load: txt = _load(txt, load)
@@ -72,6 +72,8 @@ BJT_DECL = """* bjt QM8U linear imin=0.5m
 * bjt QPD1 offstate states=play ion=@FEED@
 * bjt QPD2 offstate states=play ion=@FEED@
 * bjt QHD offstate states=play ion=@FEED@
+* bjt QACB active
+* bjt QACA offstate states=play ion=@FEED@
 * bjt QPDR offstate states=start,latched ion=0.1m
 * bjt QPDS offstate states=start,latched ion=17m
 * bjt QSD1 offstate states=play,start ion=10m
@@ -86,8 +88,8 @@ def protection(state="play", mains=1.0, trip=MB.SET, seed=False):
     detectors, on sources at their levels at rest. state: "play" (on for long), "start" (just switched on: the delay capacitors still empty), "latched" (a short was seen).
     The latch has two states at rest, and an operating point can fall into either: the delay node is held at its level by a source, or (seed) QSH's base starts shorted, for the caller to release"""
     vpk = D.XFMR["vac"] * mains * math.sqrt(2); vr = vpk - 1.5; mn = -(vpk - 0.7) * 0.92
-    t = [f"* Rickhouse protection {state}", f".include {N.MODELS}", f"VPR vpr 0 {vr:.5g}\nVNR vnr 0 {-vr:.5g}\nVP15 vp15 0 15\nVN15 vn15 0 -15\nVMN mn 0 {mn:.5g}\nVXA xa 0 0\nVXB xb 0 0\nVGP gp 0 0\nVPO po 0 0\nVSK sk 0 0\nRSPJ spj 0 8\nRPOX pox spj 0.04",
-         "BM8V m8x 0 V = -2.6\nVM8 m8x m8y DC 0", D.part_netlist(D.PA_MUTE, "m8y").rstrip(), D.part_netlist(D.DC_PROTECT, "po", "pox").rstrip(), MB.netlist(trip).rstrip()]
+    t = [f"* Rickhouse protection {state}", f".include {N.MODELS}", f"VPR vpr 0 {vr:.5g}\nVNR vnr 0 {-vr:.5g}\nVP15 vp15 0 15\nVN15 vn15 0 -15\nVMN mn 0 {mn:.5g}\nVACN acn 0 {-mn:.5g}\nVXA xa 0 0\nVXB xb 0 0\nVGP gp 0 0\nVPO po 0 0\nVSK sk 0 0\nRSPJ spj 0 8\nRPOX pox spj 0.04",
+         "BM8V m8x 0 V = -2.6\nVM8 m8x m8y DC 0", D.part_netlist(D.PA_MUTE, "m8y").rstrip(), D.part_netlist(D.DC_PROTECT, "po", "pox", mains_sense=True).rstrip(), MB.netlist(trip).rstrip()]
     if state == "start": t.append("VFX1 pdl 0 0\nVFX2 mc 0 0\nVFX3 ssm 0 0")
     if state == "latched": t.append("VFX1 pdl 0 0.02")   # (QSH's own saturated level, held: with QSC off it holds it, verify/latch_dc.py)
     import re

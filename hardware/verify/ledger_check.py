@@ -40,10 +40,10 @@ R = [   # id, found, wanted, parts-list line, words on it
     ("#195 family supply checker", __import__("hashlib").sha256(rd("verify/macro_supply_family.py").encode()).hexdigest()[:8], "02758add", None, []),
     ("#197b regulator dividers", [D.REG_ADJ["r1"], D.REG_ADJ["r2p"], D.REG_ADJ["r2n"]], [240, 2610, 2610], "Supply", ["LM317 / LM337"]),
     ("#200 mute's reference and comparator", ["LM4050" in MB, "LM393" in MB], [True, True], "Mute hold", ["LM4050", "LM393B"]),
-    ("#183, 12-23 protection transistors", [D.PROT["npn"], D.PROT["pnp"], D.PROT["rl"], D.PROT["cl"], D.PROT["rb"]], ["BC846B", "BC856B", 432e3, 2.2e-6, 392e3], "Speaker protection", ["BC846B", "432k (RPDL)", "2.2 uF / 63 V film (CPDL)", "392k (RPDB)"]),
+    ("#183, 12-25 protection transistors", [D.PROT["npn"], D.PROT["pnp"], D.PROT["rl"], D.PROT["cl"], D.PROT["rb"], D.PROT["rldk"]], ["BC846B", "BC856B", 243e3, 3.9e-6, 221e3, 47e3], "Speaker protection", ["BC846B", "243k (RPDL)", "3.9 uF / 63 V film (CPDL)", "221k (RPDB)", "47k LED shunt (RLDK)"]),
     ("12-23 detector filter", [D.PROT["rf"], D.PROT["cf"]], [22e3, 47e-6], "Speaker protection", ["22k, 47 uF / 50 V bipolar"]),
     ("12-23 power-on hold", [D.PROT["hold"][k] for k in ("R", "C", "Rbe")], [1e6, 0.47e-6, 270e3], "Speaker protection", ["0.47 uF / 63 V film (CHD), 1M (RHD), 270k (RHDE)"]),
-    ("12-25 latch", [D.PROT[k] for k in ("rsm", "rbld", "rshb", "csm", "rscb")], [280e3, 40.2e3, 48.7e3, 10e-6, 511e3], "Speaker protection", ["511k (RSCB), 280k (RSM), 48.7k (RSHB), 40.2k (RBLD)", "10 uF / 100 V (UKL2A100MPD, CSM)"]),
+    ("12-25 latch", [D.PROT[k] for k in ("rsm", "rbld", "rshb", "csm", "rscb")], [280e3, 40.2e3, 48.7e3, 10e-6, 392e3], "Speaker protection", ["392k (RSCB), 280k (RSM), 48.7k (RSHB), 40.2k (RBLD)", "10 uF / 100 V (UKL2A100MPD, CSM)"]),
     ("12-23 tails", [D.TAIL["drv"], D.TAIL["clip"]], [(36800, 562, 100e-6), (55200, 787, 100e-6)], "Power driver", ["36.8k, 562 Ohm, 100 uF / 25 V"]),
     ("12-27 Q2's bias", [D.Q2_TRIM["tc"][k] for k in ("Rs_b", "Cs_b", "Rpull", "D")] + [D.Q2_TRIM[k] for k in ("Rout", "part", "ref", "Rref", "Rfix", "Rw", "Rin", "Cm", "Cin", "vd")], [6040, 3.9e-6, 15000, "D1N4148", 150, "OPA4140", 10, 2490, 54900, 10000, 20000, 1e-6, 1e-6, 11.3], "Gain, Q2", ["3.9 uF / 63 V polyester film, 10 % (CS2B)", "6.04k, 1N4148, 15k", "trimmer 10k 25-turn", "LM4040-10", "54.9k, 10.0k, 20.0k", "150 Ohm (the follower's output)"]),
     ("12-27 Q2's stage", [D.Q2[k] for k in ("Rleak", "Rd", "Rs_a", "Cc")], [180e3, 82e3, 590, 47e-9], "Gain, Q2", ["47 nF, 180k", "82k, 590 Ohm"]),
@@ -52,8 +52,8 @@ R = [   # id, found, wanted, parts-list line, words on it
     ("R1215.33 dip limit", "1.15" in rd("verify/tpic.py"), True, None, []),
     ("R1216.18 runs must end cleanly", ["ngcheck.check(" in rd("verify/spice.py"), os.path.exists(os.path.join(os.path.dirname(H), "tools", "ngcheck.py"))], [True, True], None, []),
     ("#210a ride-through", [w in rd("verify/ridethrough.py") for w in ("IQMAX", "6.4")], [True, True], None, []),
-    ("#124 the switch's MOSFET (WAITS for the family's block)", ["CSD19536" in SW, "IRLB4030" in SW], [False, True], "Speaker protection", ["IRLB4030"]),
-    ("#76 RDUMMY (WAITS for the family's block)", re.search(r"^RDUMMY .* (\w+)$", SW, re.M).group(1), "1G", None, []),
+    ("#124 the switch's MOSFET (R186 family block)", ["CSD19536" in SW, "SMCJ33CA" in SW, "RGX" in SW], [True, True, True], "Speaker protection", ["CSD19536KCS", "SMCJ33CA", "0.47 uF / 63 V film (CGX)"]),
+    ("#76 RDUMMY (R186 family block)", re.search(r"^RDUMMY .* (\w+)$", SW, re.M).group(1), "10Meg", None, []),
 ]
 def close(a, b):
     if isinstance(a, (int, float)) and isinstance(b, (int, float)) and not isinstance(a, bool): return abs(a - b) <= 1e-6 * max(abs(a), abs(b), 1e-30)

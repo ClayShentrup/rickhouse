@@ -432,8 +432,8 @@ def pots(kn):
 # (2026-12-23) the protection's transistors and leakage at 70 C (DESIGN.md "The protection at 70 C"; the family's rule). The MMBT5551's sheet allows
 # 3.2 uA of collector-base leakage at 70 C: into this chain's megohms that lit the switch's LED in the off and the latched state. BC846B / BC856B (15 nA
 # at 25 C, 0.12 uA at 70 C, 65 V) everywhere, and the resistors those leakages flow through brought down. RH_PROT=old: before (comparisons).
-PROT = dict(npn="BC846B", pnp="BC856B", rect="D1N4007", rf=22e3, cf=47e-6, rl=432e3, cl=2.2e-6, rb=392e3, hold=dict(R=1e6, C=0.47e-6, Rbe=270e3), rscb=511e3, rqc=220.0, rsm=280e3, rbld=40.2e3, rshb=48.7e3, csm=10e-6)
-if _os.environ.get("RH_PROT") == "old": PROT = dict(npn="Q2N5551", pnp="2N3906", rect="D1N4148", rf=47e3, cf=22e-6, rl=1e6, cl=2.2e-6, rb=2.2e6, hold=None, rscb=4.7e6, rqc=150.0, rsm=4.7e6, rbld=1e6, rshb=1e6, csm=2.2e-6)
+PROT = dict(npn="BC846B", pnp="BC856B", rect="D1N4007", rf=22e3, cf=47e-6, rl=243e3, cl=3.9e-6, rb=221e3, rldk=47e3, hold=dict(R=1e6, C=0.47e-6, Rbe=270e3), rsdc=220.0, rscb=392e3, rqc=220.0, rsm=280e3, rbld=40.2e3, rshb=48.7e3, csm=10e-6)
+if _os.environ.get("RH_PROT") == "old": PROT = dict(npn="Q2N5551", pnp="2N3906", rect="D1N4148", rf=47e3, cf=22e-6, rl=1e6, cl=2.2e-6, rb=2.2e6, rldk=0, hold=None, rsdc=470.0, rscb=4.7e6, rqc=150.0, rsm=4.7e6, rbld=1e6, rshb=1e6, csm=2.2e-6)
 # onsemi BC846ALT1/D rev. 21 (September 2026), BC856ALT1/D rev. 18 (November 2026): VCEO 65 V, VCBO 80 V, VEBO 6 / 5 V, 100 mA; hFE 150 typ at 10 uA, 200 min
 # (PNP 220) / 290 typ at 2 mA. The sheets print no card: the family's Gummel-Poon fit to those points (BF, ISE, IS from VBE at 2 mA, CJC the Cob maximum).
 PROT_MODELS = """.model BC846B NPN(Is=16.4f Xti=3 Eg=1.11 Xtb=1.5 Vaf=100 Bf=350 Ne=1.5 Ise=54f Ikf=0.1 Br=4 Rb=10 Rc=1 Cjc=11.4p Mjc=0.35 Vjc=0.75 Cje=12p Mje=0.35 Vje=0.75 Tf=1.6n)
@@ -445,58 +445,42 @@ def _mute_netlist(pin8):
             f"QM8U mn mc me {PROT['pnp']}\nRM8U {pin8} me 10k\n")
 PA_MUTE = dict(netlist="_mute_netlist", desc="BC856B follower from a 1M / 10 uF delay on a fast negative mute supply; 10k to pin 8")
 
-# (2026-12-10, the lead: the family's plain-part speaker protection; verify/dc_protect.py, verify/dc_detect.py) The family's shared
-# speaker switch (spice/speaker_switch.py, vendored unchanged from the family's amp-blocks/speaker_switch, sha256 c22b4d0d...; it
-# passed its full matrix on UH-20, the lead's ruling of 2026-12-10): two Infineon IRLB4030PbF back to back (common source) in the
-# speaker's hot lead, floated by a Vishay VOM1271 photovoltaic driver, a Vishay SMBJ33CA across them for the inductive break (chosen
-# for the 30.0 V reservoir at +10 % mains). The switch sits after the Zobel and the voltage-feedback take-off (single-throw; the
-# global feedback at its amp side), and outside the current-sense loop: the 0.22 ohm sense resistor stays in the speaker's return,
-# so with the switch open the LM3886 runs on its voltage feedback alone. The VOM1271's LED is fed from C_RES+ through RLED (1.5k
-# 1 W: 14.9-18.5 mA over +-10 % mains) and sunk by the block's "rickhouse" protection, which is this amp's own detector and delay:
-#   DC detector: 47k from the LM3886's output into a 22 uF bipolar electrolytic (1.03 s). Positive offset: an MMBT5551 base-to-filter
-#                with a 1N4148 in its emitter; negative: a second MMBT5551 emitter-to-filter / base-to-ground (common-base). Both
-#                collectors pull the Darlington's base down. The common-base leg must sink the base feed's whole current through
-#                the 47k, so the feed is 2.2M (with 220k the negative trip sat near -4.4 V). The block's verifier: trips from +0.980 V
-#                and -1.121 V of DC (VGS < 1 V), at beta 242.6 / 100 / 300.
-#   turn-on delay: 1M from C_RES+ into 2.2 uF film (2026-12-16; was 100k / 22 uF), 2.2M into the Darlington's base (MMBT5551 x 2, 100k bleed on the output device).
-#                The Darlington turns on when the delay node is ~1.3 V up, so the switch closes 0.16-0.24 s after the rail appears;
-#                the LM3886's mute hold (above, ~3.1 s) keeps the power-on quiet.
-#   Every transistor is an MMBT5551 (160 V VCEO, the family's >= 80 V rule; Fairchild's model from its data sheet).
-# The earlier relay (Omron G5LE-1A-G) is gone: its 35 VDC rating could not be confirmed and its 100 mOhm contact fails the family's
-# 50 mOhm rule. The block's reference card (models() default) is used; its opt-in smooth W1 / S1 variant is not. Whole-amp
-# transients with the switch run Hanwell's gear set at a 2 us cap (DESIGN.md: the only set that steps through the abrupt card at
-# full length; a smooth-model cross-check on two other gear sets agrees).
-# (2026-12-16) the short detector (spice/short_detect.py; DESIGN "Shorted speaker output") empties the turn-on delay's capacitor
-# and latches it, so the delay is 1M / 2.2 uF film (the block's 100k / 22 uF would need ten times the charge): the switch closes
-# 0.16-0.24 s after the rail appears, still inside the LM3886's mute hold (~3.1 s).
-SPK_DELAY = dict(rl=PROT["rl"], cl=PROT["cl"])   # (2026-12-23: 432k)
+# (2026-12-30, UH-20 R186/softsw family port) The family's shared speaker switch (spice/speaker_switch.py):
+# two TI CSD19536KCS back to back (common source) in the speaker's hot lead, floated by a Vishay VOM1271 photovoltaic driver
+# with soft gate (RGX 30k, CGX 0.47 uF film), RLDK 47k across the LED (hot leakage shunt), and Vishay SMCJ33CA across them for
+# the inductive break (30.0 V reservoir at +10 % mains). Delay divider scaled 0.56x (RPDL 243k, RPDB 221k, CPDL 3.9 uF) so
+# every off-state BC846B carries < 1 % of its on-current at 70 C; secondary mains-loss sense (DAC1/DAC2 1N4007, CAC 4.7 uF,
+# RAC 10k, QACB/QACA BC846B) pulls the Darlington base low on mains loss (> 55 ms, riding through 40 ms).
+SPK_DELAY = dict(rl=PROT["rl"], cl=PROT["cl"])
 SPK_RAIL_NOM, SPK_RAIL_HI = 27.3, 30.0   # (V) C_RES+ at rest at nominal mains, and unloaded at +10 % (the reservoirs' 30.0 V)
-def _protect_netlist(amp_out="po", spk="pox", ground="0", supply="vpr"):
+def _protect_netlist(amp_out="po", spk="pox", ground="0", supply="vpr", mains_sense=False):
     """the speaker switch between amp_out (the LM3886's output: feedback and Zobel side) and spk (the speaker's hot end), with its
-    protection; the block's node names po / vp / 0 mapped to amp_out / supply / ground"""
+    protection; the block's node names po / vp / 0 mapped to amp_out / supply / ground. mains_sense=True adds the secondary AC-loss
+    sense (xa/xb -> acn -> QACB/QACA pulling pdb low on mains loss) when running on the transformer deck."""
     import re, sys as _s
     _s.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); import speaker_switch as SW
     import short_detect as SD
-    det = SW.detector("rickhouse", rled=SW.design(SPK_RAIL_NOM, SPK_RAIL_HI)["rled"], rl=SPK_DELAY["rl"], cl=SPK_DELAY["cl"], rf=PROT["rf"], cf=PROT["cf"], rb=PROT["rb"])
-    # (2026-12-23) the power-on hold: 0.47 uF and 1M from the +15 V rail hold QHD on, and with it the Darlington's base down, until about 0.8 s after that rail has come up.
-    # The rail is regulated, so nothing the amp plays reaches it; the delay node, the detectors and the latch are as without it (a zener under the Darlington also delayed
-    # the closing, but then a trip opened the switch before the delay node was low enough to latch: latch_dc.py). DHD, at the capacitor's own end, empties it as fast
-    # as the rail falls: after a short interruption the hold is there again to the extent the rail fell (through the 1M alone it would take a second).
+    det = SW.detector("rickhouse", rled=SW.design(SPK_RAIL_NOM, SPK_RAIL_HI)["rled"], rl=SPK_DELAY["rl"], cl=SPK_DELAY["cl"], rf=PROT["rf"], cf=PROT["cf"], rb=PROT["rb"], rldk=PROT["rldk"])
+    # power-on hold: 0.47 uF and 1M from the +15 V rail hold QHD on until ~0.8 s after that rail has come up.
     if PROT["hold"]:
         h = PROT["hold"]; det += f"CHD vp15 hd1 {h['C']:g}\nRHD hd1 hdb {h['R']:g}\nRHDE hdb 0 {h['Rbe']:g}\nDHD 0 hd1 D1N4148\nQHD pdb hdb 0 Q2N5551\n"
+    if mains_sense:
+        det += (f"* mains-loss sense (UH-20 R186 port): secondary xa/xb -> 47 ms decay -> QACB holds QACA off while mains is present; pulls pdb low on mains loss\n"
+                f"DAC1 xa acn {PROT['rect']}\nDAC2 xb acn {PROT['rect']}\nCAC acn 0 4.7u\nRAC acn 0 10k\n"
+                f"RQB1 acn qacbb 562k\nRQB2 qacbb 0 56.2k\nQACB qacab qacbb 0 Q2N5551\n"
+                f"RQA vp qacab 470k\nQACA pdb qacab 0 Q2N5551\n")
     m = {"po": amp_out, "vp": supply, "0": ground}
     det = "\n".join(l if l.startswith("*") else " ".join(m.get(t, t) for t in l.split()) for l in det.strip().splitlines()) + "\n"
-    q = re.search(r"\.model Q2N5551 .*?\n(\+.*?\n)*", SW.support_models()).group(0) if PROT["npn"] == "Q2N5551" else PROT_MODELS      # (its D1N4148 is models.lib's own card)
-    jack = "spj" if PA_OUT else "spa"      # the speaker's hot terminal (after the output coil when it is fitted)
-    fr = SD.fragment("sk", jack, "pdl", vp=supply, **{k: PROT[k] for k in ("rscb", "rsm", "rbld", "rshb", "csm")}) + getattr(SD, "MODELS", "") if _os.environ.get("RH_SHORTDET", "on") == "on" else ""   # (off: diagnostics only)
-    # (2026-12-16) RH_SWSMOOTH=1: the block's opt-in smooth W1 / S1 (a solver aid where the reference card stalls; the case records it)
+    q = re.search(r"\.model Q2N5551 .*?\n(\+.*?\n)*", SW.support_models()).group(0) if PROT["npn"] == "Q2N5551" else PROT_MODELS
+    jack = "spj" if PA_OUT else "spa"
+    fr = SD.fragment("sk", jack, "pdl", vp=supply, rc=PROT["rsdc"], **{k: PROT[k] for k in ("rscb", "rsm", "rbld", "rshb", "csm")}) + getattr(SD, "MODELS", "") if _os.environ.get("RH_SHORTDET", "on") == "on" else ""
     smooth = _os.environ.get("RH_SWSMOOTH", "0") == "1"
     det, fr = (x.replace(" Q2N5551\n", f" {PROT['npn']}\n") for x in (det, fr))
     return SW.models("typ", smooth=smooth) + q + SW.subckt(SPK_RAIL_HI) + det + f"XSPK la lk {amp_out} {spk} SPKSW\n" + fr
 DC_PROTECT = dict(netlist="_protect_netlist", rail_nom=SPK_RAIL_NOM, rail_hi=SPK_RAIL_HI, vgs_on=4.5, vgs_off=1.0,
-                  desc="speaker switch (2 x IRLB4030 back to back, VOM1271, SMBJ33CA; amp-blocks/speaker_switch) in the speaker's hot lead; "
-                       "22k / 47 uF bipolar DC detector, two BC846B on a BC846B Darlington's base through 392k; 432k / 2.2 uF delay, a power-on hold from the +15 V rail (0.47 uF / 1M, BC846B); RLED 1.5k 1 W; "
-                       "the short detector (OPA2134, 6 x BC846B) on the 0.22 ohm sense resistor, latched until the power is cycled")
+                  desc="speaker switch (2 x CSD19536KCS back to back, VOM1271, RGX 30k / CGX 0.47 uF soft gate, RLDK 47k, SMCJ33CA; UH-20 R186 family port) in the speaker's hot lead; "
+                       "22k / 47 uF bipolar DC detector, two BC846B on a BC846B Darlington's base through 221k; 243k / 3.9 uF delay, power-on hold from +15 V (0.47 uF / 1M, BC846B), secondary mains-loss sense (2 x 1N4007, 4.7 uF / 10k, 2 x BC846B); RLED 1.5k 1 W; "
+                       "short detector (OPA2134, 6 x BC846B) on the 0.22 ohm sense resistor, latched until power is cycled")
 def part_netlist(part, *a, **k):
     """the netlist text of PA_MUTE or DC_PROTECT, which name their builder function here (names, so the stamp can compare the values)"""
     return globals()[part["netlist"]](*a, **k)

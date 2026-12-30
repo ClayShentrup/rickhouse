@@ -53,8 +53,11 @@ SHEET = {
     "BAV99": [(25.0, 1e-6), (150.0, 50e-6)],       # IR at VR 100 V / 70 V
     "BZX84C10": 0.2e-6,                            # 25 C only (at VR 7 V): doubled
     "SMBJ33CA": 1e-6,                              # 25 C only (at VWM 33 V, either way): doubled
+    "SMCJ33CA": 1e-6,                              # 25 C only (at VWM 33 V, either way): doubled
     "IRLB4030": [(25.0, 20e-6), (125.0, 250e-6)],  # IDSS at VDS 100 V
     "IRLB4030-G": 100e-9,                          # IGSS at VGS 16 V, no temperature given: doubled
+    "CSD19536": 1e-6,                              # IDSS at VDS 80 V, 25 C only: doubled (TI SLPS485C)
+    "CSD19536-G": 100e-9,                          # IGSS at VGS 20 V, 25 C only: doubled
     "LM393B": 50e-9,                               # the output's off current at 36 V, no temperature given: doubled
 }
 # an op-amp input's current (A), either way: the sheet's maximum at the corner, or its 25 C maximum doubled (2026-12-25)
@@ -122,8 +125,11 @@ PROV = {
     "BAV99": "onsemi BAV99L, SBAV99L sheet, p. 2: IR 1.0 uA max at 100 V, 25 C; 50 uA max at 70 V, 150 C -> interpolated, 4.1 uA at 70 C. Read: rendered page (the micro sign).",
     "BZX84C10": "onsemi BZX84C2V4LT1/D: IR 0.2 uA max at VR 7 V, 25 C only -> doubled, 4.5 uA at 70 C. Read: text (the unit from verify/infault.py's citation).",
     "SMBJ33CA": "Vishay SMBJ5.0A to SMBJ188CA, doc. 88392: 1.0 uA max at VWM 33 V, 25 C only -> doubled, 23 uA at 70 C. Read: text.",
+    "SMCJ33CA": "Vishay SMCJ5.0A to SMCJ188CA, doc. 88394: 1.0 uA max at VWM 33 V, 25 C only -> doubled, 23 uA at 70 C. Read: text.",
     "IRLB4030": "Infineon IRLB4030PbF rev. 2.1 (2026-08-12), p. 2: IDSS 20 uA max at 100 V, 25 C; 250 uA max at 100 V, 125 C -> interpolated, 62 uA at 70 C. Read: text.",
     "IRLB4030-G": "the same page: IGSS 100 nA max at VGS 16 V, no temperature -> doubled, 2.3 uA at 70 C (at 8 V here). Read: text (nA).",
+    "CSD19536": "Texas Instruments CSD19536KCS SLPS485C, p. 3: IDSS 1 uA max at VDS 80 V, 25 C -> doubled, 23 uA at 70 C. Read: text.",
+    "CSD19536-G": "the same page: IGSS 100 nA max at VGS 20 V, 25 C -> doubled, 2.3 uA at 70 C. Read: text (nA).",
     "LM393B": "Texas Instruments LM393B, SLCS005, electrical table: IOH-LKG 50 nA max at 36 V, no temperature -> doubled, 1.1 uA at 70 C. Input: IB 50 nA max, -40 to 125 C. Read: text (nA).",
     "OPA2134": "Texas Instruments OPA2134 (SBOS058): IB +-5 nA max, -40 to 85 C. Read: text.",
     "OPA4140": "Texas Instruments OPA4140 (SBOS498): IB +-3 nA max, -40 to 125 C. Read: text.",
@@ -141,7 +147,7 @@ PROV = {
            "Read 2026-12-25: text of the maker's own PDF. Hot factor and voltage as UEP's.",
     "polar": "a general-purpose electrolytic: 0.01CV or 3 uA, whichever is greater, as most makers' series; no one sheet. Hot factor as UEP's.",
 }
-ALIASES = {"Q2N5551": "MMBT5551", "Q2N5401": "MMBT5401", "1N4148": "D1N4148", "J201MX": "MMBFJ201", "DSMBJ33CA": "SMBJ33CA", "MB393": "LM393B", "OPA2140": "OPA4140"}
+ALIASES = {"Q2N5551": "MMBT5551", "Q2N5401": "MMBT5401", "1N4148": "D1N4148", "J201MX": "MMBFJ201", "DSMBJ33CA": "SMBJ33CA", "DSMCJ33CA": "SMCJ33CA", "MB393": "LM393B", "OPA2140": "OPA4140"}
 # the names blocks.py used before this module (kept so its callers need no change)
 LEAK_SHEET, LEAK_CORNERS, LEAK_DOUBLING_C = SHEET, CORNERS, DOUBLING_C
 

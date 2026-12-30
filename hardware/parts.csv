@@ -242,9 +242,9 @@ CJF;part;1m;+22 V rail's filter
 RGW LGW;why;;the ground wire
 BP15 BN15;part;var;the LM317 and LM337, following their inputs down
 BM8V VM8 BUV BMF BMU;why;;the LM3886's own mute pin and under-voltage lockout
-DM8A DM8B;part;1N4007;mute supply
-CM8N;part;4.7u;mute supply
-RM8N;part;10k;mute supply
+DM8A DM8B DAC1 DAC2;part;1N4007;mute and mains-loss sense rectifiers
+CM8N CAC;part;4.7u;mute and mains-loss sense filter, film
+RM8N RAC;part;10k;mute and mains-loss sense bleed
 RM8D;part;1M;mute delay
 CM8D;part;10u;mute delay
 DM8R;part;1N4148;mute delay
@@ -252,18 +252,22 @@ QM8U QMB;part;BC856B;mute
 RM8U;part;10k;to pin 8
 RPDF;part;22k;DC detector's filter
 CPDF;part;47u;DC detector's filter, bipolar
-QPD1 QPD2 QPDR QPDS QHD QSD1 QSD2 QSV3 QSV4 QSH QSC;part;BC846B;speaker protection
+QPD1 QPD2 QPDR QPDS QHD QACB QACA QSD1 QSD2 QSV3 QSV4 QSH QSC;part;BC846B;speaker protection
 DPD1 DHD DSDB1 DSDB2 DSM;part;1N4148;speaker protection
-RPDL;part;432k;turn-on delay
-CPDL;part;2.2u;turn-on delay, film
-RPDB;part;392k;to the detectors
+RPDL;part;243k;turn-on delay
+CPDL;part;3.9u;turn-on delay, film
+RPDB;part;221k;to the detectors
 RLED;part;1.5k;the switch's LED feed, 1 W
 VLED;why;;a current probe
+RLDK;part;47k;VOM1271 LED leakage shunt
 RPDE;part;100k;bleed
+RQB1;part;562k;mains-loss sense divider
+RQB2;part;56.2k;mains-loss sense divider
+RQA;part;470k;mains-loss sense pull-up
 CHD;part;470n;power-on hold, film
 RHD;part;1M;power-on hold
 RHDE;part;270k;power-on hold
-XSPK;part;var;the speaker switch: VOM1271T, two MOSFETs, SMBJ33CA (speaker_switch.py)
+XSPK;part;var;the speaker switch: VOM1271T, two CSD19536KCS, RGX 30k, CGX 0.47 uF film, SMCJ33CA (speaker_switch.py)
 XSGA XSGB;part;OPA2134;short detector
 RSG1 RSG3;part;10k;short detector
 RSG2;part;30k;short detector
@@ -272,8 +276,8 @@ RSDB1 RSDB2;part;47k;short detector
 CSDB1 CSDB2;part;47n;short detector
 RSV1;part;18k;short detector
 RSV3;part;8.2k;short detector
-RSDC;part;470;short detector
-RSCB;part;511k;short detector
+RSDC;part;220;short detector
+RSCB;part;392k;short detector
 RSHB;part;48.7k;short detector
 RSM;part;280k;short detector
 CSM;part;10u;short detector
